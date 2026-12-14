@@ -1,0 +1,98 @@
+<resources>
+    <string name="delete_file">Delete file from storage</string>
+    <string name="rename_file">Rename</string>
+    <string name="pdf" formatted="false">Create PDF</string>
+    <string name="scan" formatted="false">Recognize text</string>
+    <string name="convert" formatted="false">Convert</string>
+    <string name="too_many" formatted="false">Select up to 200 pages or files</string>
+    <string name="unreadable" formatted="false">Cannot read the file</string>
+    <string name="unsupported" formatted="false">Choose images, PDFs or one TXT separately</string>
+    <string name="folder" formatted="false">Choose a writable folder</string>
+    <string name="empty" formatted="false">No content found. Try OCR for a scan</string>
+    <string name="large" formatted="false">Check free space, file size and text encoding</string>
+    <string name="ocr_fail" formatted="false">Cannot start OCR</string>
+    <string name="too_small" formatted="false">One page exceeds the limit. Increase the limit or lower quality</string>
+    <string name="locked" formatted="false">Unlock the PDF before importing</string>
+    <string name="animation" formatted="false">Allow first frame for GIF or animation</string>
+    <string name="empty_page" formatted="false">[No text detected]</string>
+    <string name="error" formatted="false">Check file access, format and available space</string>
+    <string name="invalid" formatted="false">Check page numbers or image dimensions</string>
+    <string name="memory" formatted="false">Insufficient memory. Lower resolution</string>
+    <string name="cancelled" formatted="false">Cancelled. Check the destination for partial files</string>
+    <string name="home" formatted="false">Home</string>
+    <string name="tools" formatted="false">Tools</string>
+    <string name="history" formatted="false">History</string>
+    <string name="recent" formatted="false">Recent files</string>
+    <string name="settings" formatted="false">Settings</string>
+    <string name="pick" formatted="false">Choose files</string>
+    <string name="photo" formatted="false">Photos to PDF</string>
+    <string name="local" formatted="false">Files are processed on this device</string>
+    <string name="none" formatted="false">Completed files will appear here</string>
+    <string name="clear" formatted="false">Clear history only</string>
+    <string name="close" formatted="false">Close</string>
+    <string name="open" formatted="false">Open</string>
+    <string name="share" formatted="false">Share</string>
+    <string name="save" formatted="false">Save</string>
+    <string name="copy" formatted="false">Copy</string>
+    <string name="remove" formatted="false">Remove</string>
+    <string name="rotate" formatted="false">Rotate</string>
+    <string name="again" formatted="false">Change settings</string>
+    <string name="add" formatted="false">Add</string>
+    <string name="sort" formatted="false">Sort</string>
+    <string name="original" formatted="false">Original order</string>
+    <string name="date" formatted="false">Date ↑</string>
+    <string name="name" formatted="false">Name</string>
+    <string name="quality" formatted="false">Quality</string>
+    <string name="balanced" formatted="false">Balanced</string>
+    <string name="ai" formatted="false">For AI</string>
+    <string name="high" formatted="false">High</string>
+    <string name="small" formatted="false">Small file</string>
+    <string name="more" formatted="false">More options</string>
+    <string name="page" formatted="false">Page</string>
+    <string name="pages" formatted="false">Pages in order, e.g. 3,1-2 or blank for all</string>
+    <string name="margin" formatted="false">Margin (pt)</string>
+    <string name="size" formatted="false">Long edge (px)</string>
+    <string name="limit" formatted="false">Split at (MB, 0 = off)</string>
+    <string name="natural" formatted="false">Fit image</string>
+    <string name="landscape" formatted="false">A4 landscape</string>
+    <string name="make_share" formatted="false">Create and share</string>
+    <string name="downloads" formatted="false">Downloads / File Converter</string>
+    <string name="choose" formatted="false">Choose folder</string>
+    <string name="selected_folder" formatted="false">Selected folder</string>
+    <string name="cancel" formatted="false">Cancel</string>
+    <string name="processing" formatted="false">Processing</string>
+    <string name="saving" formatted="false">Saving</string>
+    <string name="done" formatted="false">Saved</string>
+    <string name="camera" formatted="false">Camera</string>
+    <string name="text" formatted="false">Extract text</string>
+    <string name="split" formatted="false">Split into pages</string>
+    <string name="merge" formatted="false">Assemble PDF</string>
+    <string name="contrast" formatted="false">Increase contrast · grayscale</string>
+    <string name="edit" formatted="false">Edit</string>
+    <string name="crop" formatted="false">Crop (%) · left, top, right, bottom</string>
+    <string name="tilt" formatted="false">Straighten (°)</string>
+    <string name="appearance" formatted="false">Appearance</string>
+    <string name="system" formatted="false">System</string>
+    <string name="light" formatted="false">Light</string>
+    <string name="dark" formatted="false">Dark</string>
+    <string name="reset" formatted="false">Reset appearance</string>
+    <string name="preview" formatted="false">Preview</string>
+    <string name="back" formatted="false">Back</string>
+    <string name="result" formatted="false">Recognized or extracted text</string>
+    <string name="missing" formatted="false">File moved, inaccessible or no compatible app</string>
+    <string name="remember" formatted="false">Remember quality settings</string>
+    <string name="ocr_models" formatted="false">Offline OCR · Russian + English · 7.6 MiB</string>
+    <string name="about" formatted="false">Source and licenses</string>
+    <string name="drag" formatted="false">Hold to reorder</string>
+    <string name="share_all" formatted="false">Share all</string>
+    <string name="wait" formatted="false">Finish or cancel the current task before importing</string>
+    <string name="custom" formatted="false">Custom</string>
+    <string name="export" formatted="false">Save a copy</string>
+    <string name="language" formatted="false">Text recognition</string>
+    <string name="photo_hint" formatted="false">Images → PDF, JPEG, PNG, WebP</string>
+    <string name="pdf_hint" formatted="false">PDF → PDF, TXT, JPEG, PNG, WebP</string>
+    <string name="txt_hint" formatted="false">Text → PDF</string>
+    <string name="hint_ai" formatted="false">Fine details · 2600 px · 89% · split by size in options</string>
+    <string name="order_hint" formatted="false">Hold a thumbnail to change the order</string>
+    <string name="forget" formatted="false">Remove from history</string>
+</resources>
