@@ -16,7 +16,7 @@ class MainActivity:ComponentActivity(){
     private val photos=registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()){ vm.select(it,vm.pending,vm.append) }
     private val folder=registerForActivityResult(ActivityResultContracts.OpenDocumentTree()){ it?.let(vm::destination) }
     private val camera=registerForActivityResult(ActivityResultContracts.TakePicture()){ ok ->
-        if(ok) vm.camera?.let { vm.select(listOf(it),Tool.Scan,vm.append) }
+        if(ok) vm.camera?.let { vm.select(listOf(it),if(vm.append)vm.options.tool else vm.pending,vm.append) }
     }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
@@ -39,7 +39,8 @@ class MainActivity:ComponentActivity(){
         else documents.launch(arrayOf(mime))
     }
     fun chooseFolder()=attempt { folder.launch(vm.folder) }
-    fun capture(add:Boolean)=attempt {
+    fun capture(add:Boolean,tool:Tool=Tool.Scan)=attempt {
+        vm.pending=tool
         vm.append=add
         val file=File.createTempFile("shot",".jpg",File(cacheDir,"camera").apply { mkdirs() })
         val uri=FileProvider.getUriForFile(this,"$packageName.camera",file)
@@ -61,7 +62,7 @@ class MainActivity:ComponentActivity(){
                 else -> Intent.ACTION_SEND
             }
             val outgoing=Intent(action).apply {
-                val mime=files.first().mime
+                val mime=if(files.all {it.mime==files.first().mime})files.first().mime else "*/*"
                 if(!share) setDataAndType(uris.first(),mime)
                 else {
                     type=mime

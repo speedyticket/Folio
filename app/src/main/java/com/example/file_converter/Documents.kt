@@ -19,12 +19,14 @@ class Documents(val dir:File,val opt:Options){
     private fun name(index:Int)=File(dir,safeName(opt.name)+(if(index==0) "" else "_%03d".format(java.util.Locale.ROOT,index))+".pdf")
 
     // Keep compressed pages on disk. Check the actual PDF size before export.
-    suspend fun photos(images:List<File>):List<File>{
+    suspend fun photos(images:List<File>,layers:List<List<Line>>):List<File>{
+        if(opt.tool==Tool.Searchable && layers.all { it.isEmpty() }) throw Problem(R.string.empty)
         val limit=if(opt.limit==0) Long.MAX_VALUE else opt.limit*1024L*1024
         val results=mutableListOf<File>()
         suspend fun part(group:List<File>){
             val target=name(if(group.size==images.size) 0 else results.size+1)
             fresh().use { doc ->
+                val font=if(layers.isEmpty())null else com.tom_roush.pdfbox.pdmodel.font.PDType0Font.load(doc,File("/system/fonts/Roboto-Regular.ttf"))
                 for(file in group){
                     coroutineContext.ensureActive()
                     val image=file.inputStream().use { JPEGFactory.createFromStream(doc,it) }
@@ -42,6 +44,22 @@ class Documents(val dir:File,val opt:Options){
                     val k=min((paper.width-2*opt.margin)/w,(paper.height-2*opt.margin)/h)
                     PDPageContentStream(doc,page).use {
                         it.drawImage(image,(paper.width-w*k)/2,(paper.height-h*k)/2,w*k,h*k)
+                        if(font!=null){
+                            it.setRenderingMode(com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode.NEITHER)
+                            for(line in layers[images.indexOf(file)]){
+                                val r=line.rect
+                                val str=line.text.map { ch -> try {font.encode(ch.toString());ch} catch(_:IllegalArgumentException){' '} }.joinToString("")
+                                val width=font.getStringWidth(str)
+                                if(width<=0)continue
+                                val size=max(.1f,r.height()*h*k*.6f)
+                                it.beginText()
+                                it.setFont(font,size)
+                                it.setHorizontalScaling(r.width()*w*k*100000f/(width*size))
+                                it.newLineAtOffset((paper.width-w*k)/2+r.left*w*k,(paper.height+h*k)/2-(r.bottom-r.height()*.22f)*h*k)
+                                it.showText(str)
+                                it.endText()
+                            }
+                        }
                     }
                 }
                 doc.save(target)
@@ -75,7 +93,7 @@ class Documents(val dir:File,val opt:Options){
             for((file,source) in inputs){
                 PDDocument.load(file,memory()).use { doc ->
                     if(doc.isEncrypted) throw Problem(R.string.locked)
-                    val indices=pages(opt.range,doc.numberOfPages)
+                    val indices=source.page?.let {listOf(it)}?:pages(opt.range,doc.numberOfPages)
                     total+=indices.size
                     if(total>MAX) throw Problem(R.string.too_many)
                     for((i,p) in indices.withIndex()){

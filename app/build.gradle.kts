@@ -4,6 +4,12 @@ plugins {
 }
 
 android {
+    splits.abi {
+        isEnable = true
+        reset()
+        include("arm64-v8a","armeabi-v7a","x86_64","x86")
+        isUniversalApk = true
+    }
     testOptions.unitTests.isIncludeAndroidResources = true
     namespace = "com.example.file_converter"
     compileSdk {
@@ -14,8 +20,8 @@ android {
         applicationId = "com.example.file_converter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.0"
+        versionCode = 5
+        versionName = "2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -38,6 +44,12 @@ android {
 }
 
 dependencies {
+    constraints {
+        listOf("bcprov","bcpkix","bcutil").forEach { implementation("org.bouncycastle:$it-jdk15to18:1.84") }
+    }
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    implementation("androidx.media3:media3-transformer:1.9.0")
+    implementation("androidx.media3:media3-effect:1.9.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")

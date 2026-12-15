@@ -34,7 +34,19 @@ fun decode(file:File,s:Source,edge:Int,contrast:Boolean=false):Bitmap {
         if(contrast) paint.colorFilter=ColorMatrixColorFilter(floatArrayOf(
             .4f,.8f,.2f,0f,-50f, .4f,.8f,.2f,0f,-50f, .4f,.8f,.2f,0f,-50f, 0f,0f,0f,1f,0f))
         Canvas(out).drawBitmap(input,m,paint)
-        return out
+        if(s.corners.size!=8)return out
+        val points=FloatArray(8){s.corners[it]*(if(it%2==0)out.width else out.height)}
+        fun distance(i:Int,j:Int)=hypot(points[i]-points[j],points[i+1]-points[j+1])
+        val width=max(distance(0,2),distance(6,4)).toInt().coerceIn(1,edge)
+        val height=max(distance(0,6),distance(2,4)).toInt().coerceIn(1,edge)
+        val a=width.toFloat()
+        val b=height.toFloat()
+        val transform=Matrix()
+        require(transform.setPolyToPoly(points,0,floatArrayOf(0f,0f,a,0f,a,b,0f,b),0,4))
+        val fixed=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+        Canvas(fixed).drawBitmap(out,transform,Paint(Paint.FILTER_BITMAP_FLAG))
+        out.recycle()
+        return fixed
     } finally { input.recycle() }
 }
 

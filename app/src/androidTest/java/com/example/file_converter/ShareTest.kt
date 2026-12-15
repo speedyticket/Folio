@@ -40,6 +40,9 @@ class ShareTest {
                         .setType("image/png").putExtra(Intent.EXTRA_STREAM,uris[1])
                         .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
                 }
+                runBlocking { withTimeout(10000){ while(vm.queue.isEmpty())delay(50) } }
+                assertEquals(uris,vm.sources.map {it.uri})
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {vm.next()}
                 runBlocking { withTimeout(10000){ while(vm.options.tool!=Tool.Scan || vm.progress.value!=null) delay(50) } }
                 assertEquals(uris[1],vm.sources.single().uri)
                 // ActivityScenario matches teardown events against its initial launch intent.

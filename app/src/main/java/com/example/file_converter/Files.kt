@@ -11,7 +11,8 @@ import java.util.UUID
 import kotlin.coroutines.coroutineContext
 
 data class Source(val uri:Uri,val name:String,val kind:Kind,val date:Long,val order:Int,
-                  val rotation:Int=0,val crop:List<Int> = listOf(0,0,0,0),val tilt:Int=0)
+                  val rotation:Int=0,val crop:List<Int> = listOf(0,0,0,0),val tilt:Int=0,
+                  val page:Int?=null,val corners:List<Float> = emptyList())
 data class ResultFile(val uri:Uri,val name:String,val mime:String,val bytes:Long)
 class Problem(val id:Int,val detail:String=""):IOException()
 fun incoming(intent:Intent):List<Uri> {
@@ -50,10 +51,13 @@ class Files(private val app:Context){
             String(bytes,0,n,Charsets.ISO_8859_1)
         } ?: throw Problem(R.string.unreadable,name)
         val kind=when {
+            mime.startsWith("video/") -> Kind.Video
+            mime.startsWith("audio/") -> Kind.Audio
+            name.endsWith(".zip",true) || mime=="application/zip" -> Kind.Archive
             header.startsWith("%PDF") || mime=="application/pdf" -> Kind.PDF
             mime.startsWith("image/") || name.substringAfterLast('.').lowercase() in listOf("png","jpg","jpeg","webp","bmp","heif","heic","gif","avif") -> Kind.Image
             name.endsWith(".txt",true) || mime=="text/plain" -> Kind.Text
-            else -> throw Problem(R.string.unsupported,name)
+            else -> Kind.Binary
         }
         return Source(uri,name,kind,date,order)
     }
@@ -68,11 +72,11 @@ class Files(private val app:Context){
                 if(file.length()==0L) throw Problem(R.string.empty)
                 val uri=if(folder!=null){
                     val parent=DocumentsContract.buildDocumentUriUsingTree(folder,DocumentsContract.getTreeDocumentId(folder))
-                    DocumentsContract.createDocument(cr,parent,mime,file.name)
+                    DocumentsContract.createDocument(cr,parent,outputMime(file,mime),file.name)
                 } else if(Build.VERSION.SDK_INT>=29){
                     cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,ContentValues().apply {
                         put("_display_name",file.name)
-                        put("mime_type",mime)
+                        put("mime_type",outputMime(file,mime))
                         put("relative_path","Download/File Converter")
                         put("is_pending",1)
                     })
@@ -82,7 +86,7 @@ class Files(private val app:Context){
                 val out=cr.openOutputStream(uri,"w") ?: throw IOException()
                 out.use { sink -> file.inputStream().use { it.transfer(sink,file.length()) } }
                 val name=cr.query(uri,arrayOf("_display_name"),null,null,null)?.use { if(it.moveToFirst()) it.getString(0) else null }
-                ResultFile(uri,name?:file.name,mime,file.length())
+                ResultFile(uri,name?:file.name,outputMime(file,mime),file.length())
             }
             if(folder==null) for(uri in created){
                 coroutineContext.ensureActive()
@@ -99,6 +103,9 @@ class Files(private val app:Context){
         }
     }
 }
+
+private fun outputMime(file:File,mime:String)=if(mime!="*/*") mime else
+    android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase())?:"application/octet-stream"
 
 suspend fun InputStream.transfer(out:OutputStream,limit:Long){
     val buffer=ByteArray(65536)

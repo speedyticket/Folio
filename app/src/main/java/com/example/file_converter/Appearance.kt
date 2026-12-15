@@ -28,8 +28,8 @@ fun scheme(hex:String,dark:Boolean,black:Boolean):ColorScheme {
     val primary=lerp(seed,ink,if(dark) .64f else .24f)
     val accent=if(dark) primary else if(primary.luminance()>.18f) lerp(seed,Color.Black,.61f) else primary
     val container=lerp(base,seed,if(dark) .32f else .16f)
-    val fg=lerp(ink,base,.1f)
-    val muted=lerp(ink,base,.32f)
+    val fg=if(dark)Color(0xfff0f3f4) else lerp(ink,base,.1f)
+    val muted=if(dark)Color(0xffbbc1c3) else lerp(ink,base,.32f)
     val neutral=if(dark) lerp(Color(0xff202325),seed,.08f) else lerp(base,ink,.055f)
     return (if(dark) darkColorScheme() else lightColorScheme()).copy(
         primary=accent,onPrimary=paper,primaryContainer=container,onPrimaryContainer=fg,
@@ -59,7 +59,8 @@ fun scheme(hex:String,dark:Boolean,black:Boolean):ColorScheme {
             }
         }
     }
-    MaterialTheme(colorScheme=colors,content=content)
+    MaterialTheme(colorScheme=colors,shapes=Shapes(small=RoundedCornerShape(8.dp),medium=RoundedCornerShape(12.dp),
+        large=RoundedCornerShape(16.dp),extraLarge=RoundedCornerShape(18.dp)),content=content)
 }
 @Composable fun Choices(labels:List<String>,selected:Int,change:(Int)->Unit){
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -97,8 +98,9 @@ fun scheme(hex:String,dark:Boolean,black:Boolean):ColorScheme {
             Text(tr(R.string.remember),Modifier.weight(1f))
             Switch(vm.rememberQuality,vm::remember)
         }
-        Text(tr(R.string.ocr_models))
-        Text("File Converter 2.0  ·  AndroidX, PDFBox, Tesseract4Android, tessdata_fast · Apache 2.0")
+        Text(tr(R.string.ocr_info))
+        TextButton(vm::clearCache){Text(tr(R.string.cache_clear))}
+        Text("File Converter 2.2  ·  AndroidX, PDFBox, Tesseract4Android, PaddleOCR · Apache 2.0 · ONNX Runtime · MIT")
         TextButton({runCatching { activity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/speedyticket/File_Converter"))) }.onFailure { vm.message=activity.getString(R.string.missing) }}){ Text(tr(R.string.about)) }
     }
 }

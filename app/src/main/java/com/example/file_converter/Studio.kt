@@ -34,6 +34,42 @@ class Studio(val app:Application):AndroidViewModel(app){
     var camera:Uri?=null
     var pending:Tool?=null
     var append=false
+    data class Request(val inputs:List<Uri>,val tool:Tool?)
+    val queue=mutableStateListOf<Request>()
+    fun next(){
+        if(queue.isEmpty() || status.value!=null)return
+        val item=queue.removeAt(0)
+        select(item.inputs,item.tool)
+    }
+    fun expand(){
+        val snapshot=sources
+        runTask {
+            val expanded=withContext(Dispatchers.IO){
+                val list=mutableListOf<Source>()
+                for(s in snapshot){
+                    if(s.page!=null){
+                        if(list.size>=MAX)throw Problem(R.string.too_many)
+                        list.add(s.copy(order=list.size))
+                        continue
+                    }
+                    val temp=File.createTempFile("pages",".pdf",app.cacheDir)
+                    try {
+                        app.contentResolver.openInputStream(s.uri)!!.use { src-> temp.outputStream().use {src.transfer(it,100L*1024*1024)} }
+                        android.os.ParcelFileDescriptor.open(temp,android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                            android.graphics.pdf.PdfRenderer(fd).use { pdf ->
+                                val indices=s.page?.let {listOf(it)}?:pages(options.range,pdf.pageCount)
+                                if(list.size+indices.size>MAX)throw Problem(R.string.too_many)
+                                indices.forEach { p ->list.add(s.copy(page=p,order=list.size)) }
+                            }
+                        }
+                    } finally {temp.delete()}
+                }
+                list
+            }
+            sources=expanded
+            options=options.copy(range="")
+        }
+    }
     private var job:Job?=null
     private val status=MutableStateFlow<Progress?>(null)
     val progress=status.asStateFlow()
@@ -75,14 +111,19 @@ class Studio(val app:Application):AndroidViewModel(app){
         prefs.edit().putString("history",data.toString()).apply()
     }
     fun receive(intent:Intent){
-        if(status.value!=null){ message=app.getString(R.string.wait);return }
         if(intent.action in listOf(Intent.ACTION_SEND,Intent.ACTION_SEND_MULTIPLE)){
             val tool=when(intent.component?.shortClassName){
                 ".Scan" -> Tool.Scan
                 ".Pdf" -> Tool.Pdf
                 else -> null
             }
-            try { select(incoming(intent),tool) }
+            try {
+                val items=incoming(intent)
+                if(sources.isNotEmpty() || status.value!=null){
+                    if(queue.size>=10)throw Problem(R.string.too_many)
+                    queue.add(Request(items,tool))
+                } else select(items,tool)
+            }
             catch(_:Exception){ message=app.getString(R.string.unreadable) }
         } else when(intent.action){
             "com.example.file_converter.pdf" -> quick=Tool.Pdf
@@ -105,11 +146,13 @@ class Studio(val app:Application):AndroidViewModel(app){
                 }
             }
             val kind=fresh.first().kind
-            if(fresh.any { it.kind!=kind } || kind==Kind.Text && fresh.size>1 ||
-                requested!=null && requested !in toolsFor(kind)) throw Problem(R.string.unsupported)
+            val zip=requested==Tool.Zip || fresh.any {it.kind!=kind} || (fresh.size>1 && kind in listOf(Kind.Audio,Kind.Video,Kind.Archive,Kind.Text))
+            if(add && fresh.any {it.kind!=old.first().kind})throw Problem(R.string.unsupported)
+            if(!zip && (
+                requested!=null && requested !in toolsFor(kind))) throw Problem(R.string.unsupported)
             if(!add){
                 val profile=if(rememberQuality) Profile.entries.getOrNull(prefs.getInt("profile",0))?:Profile.Balanced else Profile.Balanced
-                options=Options(requested?:toolsFor(kind).first(),safeName(fresh.first().name.substringBeforeLast('.')),profile,
+                options=Options(if(zip)Tool.Zip else requested?:toolsFor(kind).first(),safeName(fresh.first().name.substringBeforeLast('.')),profile,
                     quality=if(rememberQuality) prefs.getInt("quality",profile.quality) else profile.quality,
                     edge=if(rememberQuality) prefs.getInt("edge",profile.edge) else profile.edge)
             }
@@ -138,7 +181,7 @@ class Studio(val app:Application):AndroidViewModel(app){
         val opt=options
         val edited=text
         val target=folder
-        if(target==null && Build.VERSION.SDK_INT<29 && (edited!=null || opt.tool !in listOf(Tool.Scan,Tool.Text))){
+        if(target==null && Build.VERSION.SDK_INT<29 && (edited!=null || opt.tool !in listOf(Tool.Scan,Tool.Text,Tool.Inspect))){
             message=app.getString(R.string.folder)
             return
         }
@@ -150,15 +193,30 @@ class Studio(val app:Application):AndroidViewModel(app){
                     check(dir.mkdirs())
                     Engine(app,dir,opt){ i,n -> status.value=Progress(R.string.processing,i,n) }.process(inputs,edited)
                 }
-                if(recognized!=null){ text=recognized;return@runTask }
-                val saved=files.save(ready,opt.tool.mime,target){ i,n -> status.value=Progress(R.string.saving,i,n) }
+                val batch=if(recognized!=null){
+                    text=recognized
+                    if(!opt.autoSaveText || opt.tool==Tool.Inspect)return@runTask
+                    withContext(Dispatchers.IO){
+                        listOf(File(dir,safeName(opt.name)+".txt").apply {writeText(recognized)})
+                    }
+                }else ready
+                val mime=if(opt.pack && batch.singleOrNull()?.extension=="zip")Tool.Zip.mime else opt.tool.mime
+                val saved=files.save(batch,mime,target){ i,n -> status.value=Progress(R.string.saving,i,n) }
                 results=saved
                 record(saved+history)
-                autoShare=share
+                autoShare=share || opt.shareResult
             } finally { withContext(NonCancellable+Dispatchers.IO){ dir.deleteRecursively() } }
         }
     }
     fun cancel(){ job?.cancel() }
+    fun clearCache()=runTask {
+        withContext(Dispatchers.IO){
+            val active=sources.map { it.uri.lastPathSegment }
+            work.listFiles()?.filter { it.lastModified()<System.currentTimeMillis()-3600000 }?.forEach {it.deleteRecursively()}
+            File(app.cacheDir,"camera").listFiles()?.filter { it.name !in active && it.lastModified()<System.currentTimeMillis()-3600000 }?.forEach {it.delete()}
+        }
+        message=app.getString(R.string.done)
+    }
     fun manage(file:ResultFile,newName:String?){
         runTask {
             val updated=withContext(Dispatchers.IO){

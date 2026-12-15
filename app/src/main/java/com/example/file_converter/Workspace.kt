@@ -33,6 +33,15 @@ import androidx.compose.animation.animateContentSize
     val tabs=listOf(tr(R.string.home),tr(R.string.tools),tr(R.string.history))
     val icons=listOf(Icons.Default.Home,Icons.Default.Build,Icons.AutoMirrored.Filled.List)
     val main=!vm.settings && vm.sources.isEmpty()
+    LaunchedEffect(progress){
+        if(progress!=null)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+    var pending by remember { mutableStateOf(false) }
+    if(pending && vm.queue.isNotEmpty()) AlertDialog(onDismissRequest={pending=false},
+        title={Text(tr(R.string.pending))},text={Text(tr(R.string.replace_warning))},
+        confirmButton={TextButton({pending=false;vm.next()}){Text(tr(R.string.open))}},
+        dismissButton={TextButton({pending=false}){Text(tr(R.string.cancel))}})
     BackHandler(!main || vm.tab!=0){vm.back()}
     LaunchedEffect(vm.quick){
         vm.quick?.let { activity.pick(it,mime="image/*");vm.quick=null }
@@ -54,6 +63,7 @@ import androidx.compose.animation.animateContentSize
         },fontWeight=FontWeight.SemiBold) },navigationIcon={
             if(!main) IconButton(vm::back){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr(R.string.back))}
         },actions={
+            if(vm.queue.isNotEmpty()) TextButton({if(main)vm.next() else pending=true}){Text(tr(R.string.pending)+" "+vm.queue.size)}
             if(main) IconButton({vm.settings=true}){Icon(Icons.Default.Settings,tr(R.string.settings))}
             else if(!vm.settings) IconButton({vm.results=emptyList();vm.sources=emptyList();vm.text=null;vm.tab=0}){
                 Icon(Icons.Default.Home,tr(R.string.home))
@@ -90,9 +100,12 @@ import androidx.compose.animation.animateContentSize
                 else -> LazyColumn(contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                     if(vm.tab==0){
                         item {
-                            Text(tr(R.string.local),color=MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(Modifier.height(20.dp))
-                            Button({activity.pick()},Modifier.fillMaxWidth().heightIn(min=62.dp),shape=RoundedCornerShape(18.dp)){
+                            Row(verticalAlignment=Alignment.CenterVertically){
+                                Icon(Icons.Default.Lock,null,Modifier.size(15.dp),tint=MaterialTheme.colorScheme.primary)
+                                Text(tr(R.string.local),Modifier.padding(start=7.dp),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            Button({activity.pick()},Modifier.fillMaxWidth().heightIn(min=60.dp),shape=RoundedCornerShape(12.dp)){
                                 Icon(Icons.Default.Add,null)
                                 Text(tr(R.string.pick),Modifier.padding(8.dp),style=MaterialTheme.typography.titleMedium)
                             }
@@ -101,31 +114,48 @@ import androidx.compose.animation.animateContentSize
                             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
                                 for((i,label) in listOf(R.string.photo,R.string.scan).withIndex()){
                                     Surface(onClick={activity.pick(if(i==0)Tool.Pdf else Tool.Scan,mime="image/*")},
-                                        modifier=Modifier.weight(1f),shape=RoundedCornerShape(16.dp),color=MaterialTheme.colorScheme.surfaceContainer){
+                                        modifier=Modifier.weight(1f),shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.surfaceContainer,contentColor=MaterialTheme.colorScheme.onSurface){
                                         Column(Modifier.padding(16.dp)){
-                                            Icon(if(i==0) Icons.Default.AddCircle else Icons.Default.Search,null,tint=MaterialTheme.colorScheme.primary)
-                                            Spacer(Modifier.height(14.dp))
+                                            Mark(i==1)
+                                            Spacer(Modifier.height(18.dp))
                                             Text(tr(label),fontWeight=FontWeight.Medium)
                                         }
                                     }
                                 }
                             }
                         }
-                        item { Text(tr(R.string.recent),Modifier.padding(top=14.dp),style=MaterialTheme.typography.titleLarge) }
+                        item {
+                            Row(Modifier.fillMaxWidth().padding(top=20.dp),verticalAlignment=Alignment.CenterVertically){
+                                Text(tr(R.string.recent),Modifier.weight(1f),fontSize=21.sp,fontWeight=FontWeight.SemiBold)
+                                if(vm.history.isNotEmpty()) TextButton({vm.tab=2}){Text(tr(R.string.history))}
+                            }
+                            HorizontalDivider(Modifier.padding(top=12.dp))
+                        }
                     }
                     if(vm.tab==1){
                         item {
                             val tools=listOf(R.string.photo_hint to {activity.pick(mime="image/*")},
                                 R.string.pdf_hint to {activity.pick(mime="application/pdf")},
                                 R.string.txt_hint to {activity.pick(mime="text/plain")},
-                                R.string.scan to {activity.pick(Tool.Scan)},R.string.camera to {activity.capture(false)})
-                            for((label,click) in tools){
-                                Text(tr(label),Modifier.fillMaxWidth().clickable {click()}.padding(vertical=20.dp),style=MaterialTheme.typography.titleMedium)
+                                R.string.scan to {activity.pick(Tool.Scan)},R.string.camera to {activity.capture(false)},
+                                R.string.scan_doc to {activity.capture(false,Tool.Pdf)},
+                                R.string.video_tool to {activity.pick(mime="video/*")},
+                                R.string.audio_tool to {activity.pick(mime="audio/*")},
+                                R.string.archive_tool to {activity.pick(Tool.Zip)},
+                                R.string.unpack to {activity.pick(mime="application/zip")})
+                            val marks=listOf("IMG","PDF","TXT","OCR","CAM","A4","MP4","AAC","ZIP","ZIP")
+                            for((i,tool) in tools.withIndex()){
+                                val (label,click)=tool
+                                Row(Modifier.fillMaxWidth().clickable {click()}.padding(vertical=17.dp),verticalAlignment=Alignment.CenterVertically){
+                                    Text(marks[i],Modifier.width(48.dp),color=MaterialTheme.colorScheme.primary,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                                    Text(tr(label),Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
+                                    Text("›",fontSize=23.sp,color=MaterialTheme.colorScheme.primary)
+                                }
                                 HorizontalDivider()
                             }
                         }
                     } else {
-                        if(vm.history.isEmpty()) item {Text(tr(R.string.none),color=MaterialTheme.colorScheme.onSurfaceVariant)}
+                        if(vm.history.isEmpty()) item {EmptyFiles()}
                         items(vm.history.take(if(vm.tab==0)5 else 100)){FileRow(it,vm,activity,true)}
                         if(vm.tab==2 && vm.history.isNotEmpty()) item { TextButton({vm.record(emptyList())}){Text(tr(R.string.clear))} }
                     }
