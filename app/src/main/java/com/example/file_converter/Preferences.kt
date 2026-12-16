@@ -34,7 +34,8 @@ val operations=listOf(
     Operation(R.string.split,Mark.File,"PDF",Tool.Split,"application/pdf"),
     Operation(R.string.to_images,Mark.Photo,"PDF → PNG",Tool.PNG,"application/pdf"),
     Operation(R.string.video_tool,Mark.Media,"MP4",Tool.Video,"video/*"),
-    Operation(R.string.audio_tool,Mark.Media,"M4A",Tool.Audio,"audio/*")
+    Operation(R.string.audio_tool,Mark.Media,"M4A",Tool.Audio,"audio/*"),
+    Operation(R.string.create_zip,Mark.File,"ZIP",Tool.Zip,"*/*")
 )
 val settingNames=listOf(R.string.appearance,R.string.quick_actions,R.string.saving_files,R.string.conversion,
     R.string.language,R.string.storage,R.string.github,R.string.licenses)
@@ -78,7 +79,7 @@ private val symbols=listOf(Mark.Sliders,Mark.Tools,Mark.File,Mark.Arrow,Mark.Lan
                         androidx.compose.ui.viewinterop.AndroidView(factory={android.widget.ImageView(it).apply {
                             setImageResource(R.mipmap.file_converter)
                         }},modifier=Modifier.size(40.dp))
-                        Text(tr(R.string.app_name)+"  3.1.1",Modifier.padding(start=12.dp),color=c.onSurfaceVariant)
+                        Text(tr(R.string.app_name)+"  3.1.2",Modifier.padding(start=12.dp),color=c.onSurfaceVariant)
                     }
                 }
                 1 -> {

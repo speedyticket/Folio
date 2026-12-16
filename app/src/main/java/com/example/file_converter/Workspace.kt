@@ -71,6 +71,7 @@ import java.util.Date
                     val title=when {
                         vm.settings -> if(vm.section<0)tr(R.string.settings) else tr(settingNames[vm.section])
                         vm.results.isNotEmpty() -> tr(R.string.done)
+                        !main && vm.options.tool==Tool.Zip -> tr(R.string.create_zip)
                         !main -> tr(R.string.convert)
                         vm.tab==0 -> tr(R.string.app_name)
                         else -> tabs[vm.tab]
@@ -235,8 +236,8 @@ import java.util.Date
         MarkIcon(mark)
     }
 }
-@Composable fun Action(label:String,click:()->Unit){
-    Row(Modifier.fillMaxWidth().clickable(role=Role.Button,onClick=click).heightIn(min=51.dp),
+@Composable fun Action(label:String,minHeight:Dp=51.dp,click:()->Unit){
+    Row(Modifier.fillMaxWidth().clickable(role=Role.Button,onClick=click).heightIn(min=minHeight),
         verticalAlignment=Alignment.CenterVertically){
         Text(label,Modifier.weight(1f))
         MarkIcon(Mark.Arrow,17.dp,MaterialTheme.colorScheme.onSurfaceVariant)
@@ -291,22 +292,22 @@ import java.util.Date
     }
     HorizontalDivider()
 }
-@Composable fun Group(name:String,mark:Mark){
-    Row(Modifier.padding(top=22.dp,bottom=7.dp),verticalAlignment=Alignment.CenterVertically){
+@Composable fun Group(name:String,mark:Mark,first:Boolean=false){
+    Row(Modifier.padding(top=if(first) 2.dp else 24.dp,bottom=5.dp),verticalAlignment=Alignment.CenterVertically){
         MarkIcon(mark,20.dp,MaterialTheme.colorScheme.primary)
         Text(name,Modifier.padding(start=10.dp).semantics {heading()},color=MaterialTheme.colorScheme.primary,
             fontWeight=FontWeight.Bold,fontSize=18.sp)
     }
 }
 @Composable fun Tools(a:MainActivity){
-    Group(tr(R.string.images),Mark.Photo)
-    Action(tr(R.string.photo)){a.pick(Tool.Pdf,mime="image/*")}
-    Action(tr(R.string.image_formats)){a.pick(Tool.JPEG,mime="image/*")}
-    Group("PDF",Mark.Sheets)
-    Action(tr(R.string.merge)){a.pick(Tool.Pdf,mime="application/pdf")}
-    Action(tr(R.string.split)){a.pick(Tool.Split,mime="application/pdf")}
-    Action(tr(R.string.to_images)){a.pick(Tool.PNG,mime="application/pdf")}
-    Group(tr(R.string.media),Mark.Media)
-    Action(tr(R.string.video_tool)){a.pick(Tool.Video,mime="video/*")}
-    Action(tr(R.string.audio_tool)){a.pick(Tool.Audio,mime="audio/*")}
+    operations.forEach { op ->
+        when(op.title){
+            R.string.photo -> Group(tr(R.string.images),Mark.Photo,first=true)
+            R.string.merge -> Group("PDF",Mark.Sheets)
+            R.string.video_tool -> Group(tr(R.string.media),Mark.Media)
+            R.string.create_zip -> Group(tr(R.string.archives),Mark.File)
+        }
+        val label=if(op.title==R.string.quick_image) R.string.image_formats else op.title
+        Action(tr(label),minHeight=57.dp){op.open(a)}
+    }
 }

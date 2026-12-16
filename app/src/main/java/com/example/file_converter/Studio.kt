@@ -167,7 +167,7 @@ class Studio(val app:Application):AndroidViewModel(app){
             val kind=fresh.first().kind
             val mixed=fresh.any {it.kind!=kind}
             val onlyZip=mixed || kind==Kind.Binary || (fresh.size>1 && kind in listOf(Kind.Audio,Kind.Video))
-            if(onlyZip && (fresh.size<2 || requested!=null && requested!=Tool.Zip)) throw Problem(R.string.unsupported)
+            if(onlyZip && (requested!=Tool.Zip && (fresh.size<2 || requested!=null))) throw Problem(R.string.unsupported)
             if(requested!=null && requested!=Tool.Zip && requested !in toolsFor(kind)) throw Problem(R.string.unsupported)
             if(!add){
                 val tool=if(onlyZip) Tool.Zip else requested?:toolsFor(kind).first()

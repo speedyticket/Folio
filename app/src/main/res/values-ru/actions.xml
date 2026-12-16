@@ -124,4 +124,6 @@
     <string name="saved_hint">Здесь сохраняются новые файлы. Оригиналы остаются без изменений.</string>
     <string name="theme">Тема</string>
     <string name="system_language">Системный</string>
+    <string name="archives">Архивы</string>
+    <string name="create_zip">Создать ZIP</string>
 </resources>

@@ -1,12 +1,14 @@
-# Folio 3.1.1
+# Folio 3.1.2
 
 [Русский](README.md)
 
-<img src="docs/v31/light.png" width="260"> <img src="docs/v31/dark.png" width="260">
+<img src="docs/v31/folioHome.png" width="260"> <img src="docs/v31/folioSettings.png" width="260">
 
 Offline Android 7+ utility for batch image conversion (JPEG, PNG, WebP), creating PDFs from photos, merging, splitting, reordering and rotating PDF pages, rendering pages as images, MP4 and M4A export and ZIP creation from multiple files.
 
 Share photos from your gallery to Create PDF. Review the order, then create the document or create and share. Results go to Downloads/File Converter on Android 10+. Choose a folder first on older systems. The app has no internet permission. External document providers can use their own network access.
+
+Tools → Archives → Create ZIP. Select files of different types, name the archive and tap Create ZIP. Open or share the result. ZIP is also available through multiple file selection and in Quick actions. Numbered entries preserve files with identical names.
 
 ## Install and build
 

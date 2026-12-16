@@ -20,8 +20,8 @@ android {
         applicationId = "com.example.file_converter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "3.1.1"
+        versionCode = 9
+        versionName = "3.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

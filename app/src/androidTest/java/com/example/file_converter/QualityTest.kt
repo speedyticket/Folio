@@ -16,9 +16,23 @@ class QualityTest {
     fun engine(o:Options)=Engine(app,File(root,java.util.UUID.randomUUID().toString()).apply {mkdirs()},o){_,_->}
     fun source(file:File,k:Kind=Kind.Image)=Source(Uri.fromFile(file),file.name,k,0,0)
     @Test fun archives()=runBlocking {
-        val data="Привет".toByteArray()
-        val zip=archive(File(root,"test.zip"),listOf("test.txt" to {data.inputStream()}))
-        java.util.zip.ZipFile(zip).use { assertArrayEquals(data,it.getInputStream(it.entries().nextElement()).readBytes()) }
+        val files=listOf("one/документ.txt","two/документ.txt","image.png").mapIndexed { i,path ->
+            File(root,path).apply {
+                parentFile!!.mkdirs()
+                if(i==2) Bitmap.createBitmap(2,2,Bitmap.Config.ARGB_8888).write(this,Tool.PNG,100)
+                else writeText("Привет $i")
+            }
+        }
+        val sources=files.map {source(it,if(it.extension=="png")Kind.Image else Kind.Binary)}
+        val zip=engine(Options(Tool.Zip,"Пакет")).process(sources).single()
+        assertEquals("Пакет.zip",zip.name)
+        java.util.zip.ZipFile(zip).use { archive ->
+            assertEquals(3,archive.size())
+            files.forEachIndexed { i,file ->
+                val entry=archive.getEntry("${i+1}_"+file.name)
+                archive.getInputStream(entry).use {assertArrayEquals(file.readBytes(),it.readBytes())}
+            }
+        }
     }
     @Test fun hundred()=runBlocking {
         val random=java.util.Random(42)

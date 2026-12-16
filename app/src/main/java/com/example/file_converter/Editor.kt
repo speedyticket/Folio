@@ -46,7 +46,9 @@ private fun List<Source>.available():List<Tool>{
     val sources=vm.sources
     if(sources.isEmpty())return
     val kind=sources.first().kind
-    val tools=remember(sources){sources.available()}
+    val tools=remember(sources,vm.options.tool){
+        if(sources.size==1 && vm.options.tool==Tool.Zip) listOf(Tool.Zip) else sources.available()
+    }
     val o=vm.options
     val state=rememberLazyListState()
     val scope=rememberCoroutineScope()
@@ -83,7 +85,9 @@ private fun List<Source>.available():List<Tool>{
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Text(tr(R.string.batch,sources.size),Modifier.weight(1f),fontWeight=FontWeight.Bold)
                         if(pdf && sources.any {it.page==null}) TextButton(vm::expand){Text(tr(R.string.visual))}
-                        if(photo || pdf) IconButton({a.pick(o.tool,true,if(photo)"image/*" else "application/pdf")}){
+                        if(o.tool==Tool.Zip) IconButton({a.pick(Tool.Zip,true)}){
+                            Icon(Icons.Default.Add,tr(R.string.add))
+                        } else if(photo || pdf) IconButton({a.pick(o.tool,true,if(photo)"image/*" else "application/pdf")}){
                             Icon(Icons.Default.Add,tr(R.string.add))
                         }
                     }
@@ -156,10 +160,10 @@ private fun List<Source>.available():List<Tool>{
                             DropdownMenuItem({Text(tr(R.string.remove))},{
                                 menu=false
                                 val rest=sources.toMutableList().apply { removeAt(i) }
-                                if(rest.isEmpty() || rest.size==1 && rest.first().kind==Kind.Binary) vm.back()
+                                if(rest.isEmpty()) vm.back()
                                 else {
                                     val available=rest.available()
-                                    if(o.tool !in available)vm.options=o.copy(tool=available.first())
+                                    if(o.tool!=Tool.Zip && o.tool !in available)vm.options=o.copy(tool=available.first())
                                     vm.sources=rest
                                 }
                             })
@@ -173,7 +177,7 @@ private fun List<Source>.available():List<Tool>{
             Text(tr(R.string.share_now))
         }
         Box(Modifier.padding(18.dp,6.dp)){
-            Primary(tr(if(o.tool==Tool.Pdf)R.string.pdf else R.string.convert),Mark.Arrow,o.name.isNotBlank()){vm.convert()}
+            Primary(tr(if(o.tool==Tool.Pdf)R.string.pdf else if(o.tool==Tool.Zip)R.string.create_zip else R.string.convert),Mark.Arrow,o.name.isNotBlank()){vm.convert()}
         }
     }
 }

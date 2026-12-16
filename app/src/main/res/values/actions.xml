@@ -124,4 +124,6 @@
     <string name="saved_hint">New files are saved here. Originals are unchanged.</string>
     <string name="theme">Theme</string>
     <string name="system_language">System</string>
+    <string name="archives">Archives</string>
+    <string name="create_zip">Create ZIP</string>
 </resources>
