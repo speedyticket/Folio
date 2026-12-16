@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T19:51:37.8076413Z",
+  "title": "Design System: File Converter",
+  "extensions": {
+    "colorMeta": {
+      "graphite": {
+        "role": "primary",
+        "displayName": "Графит",
+        "canonical": "#38393B",
+        "tonalRamp": [
+          "oklch(15% 0.0011 -95.7)",
+          "oklch(27% 0.0021 -95.7)",
+          "oklch(39% 0.0030 -95.7)",
+          "oklch(51% 0.0034 -95.7)",
+          "oklch(63% 0.0034 -95.7)",
+          "oklch(75% 0.0025 -95.7)",
+          "oklch(86% 0.0016 -95.7)",
+          "oklch(95% 0.0007 -95.7)"
+        ]
+      },
+      "sage": {
+        "role": "primary",
+        "displayName": "Шалфей",
+        "canonical": "#48745E",
+        "tonalRamp": [
+          "oklch(15% 0.0143 165.2)",
+          "oklch(27% 0.0276 165.2)",
+          "oklch(39% 0.0401 165.2)",
+          "oklch(51% 0.0446 165.2)",
+          "oklch(63% 0.0446 165.2)",
+          "oklch(75% 0.0334 165.2)",
+          "oklch(86% 0.0214 165.2)",
+          "oklch(95% 0.0094 165.2)"
+        ]
+      },
+      "steel": {
+        "role": "primary",
+        "displayName": "Сталь",
+        "canonical": "#42678F",
+        "tonalRamp": [
+          "oklch(15% 0.0167 -115.2)",
+          "oklch(27% 0.0324 -115.2)",
+          "oklch(39% 0.0471 -115.2)",
+          "oklch(51% 0.0523 -115.2)",
+          "oklch(63% 0.0523 -115.2)",
+          "oklch(75% 0.0392 -115.2)",
+          "oklch(86% 0.0251 -115.2)",
+          "oklch(95% 0.0110 -115.2)"
+        ]
+      },
+      "sand": {
+        "role": "primary",
+        "displayName": "Песок",
+        "canonical": "#926130",
+        "tonalRamp": [
+          "oklch(15% 0.0232 75.0)",
+          "oklch(27% 0.0450 75.0)",
+          "oklch(39% 0.0654 75.0)",
+          "oklch(51% 0.0726 75.0)",
+          "oklch(63% 0.0726 75.0)",
+          "oklch(75% 0.0545 75.0)",
+          "oklch(86% 0.0349 75.0)",
+          "oklch(95% 0.0152 75.0)"
+        ]
+      },
+      "rose": {
+        "role": "primary",
+        "displayName": "Роза",
+        "canonical": "#99415E",
+        "tonalRamp": [
+          "oklch(15% 0.0274 -5.4)",
+          "oklch(27% 0.0531 -5.4)",
+          "oklch(39% 0.0771 -5.4)",
+          "oklch(51% 0.0856 -5.4)",
+          "oklch(63% 0.0856 -5.4)",
+          "oklch(75% 0.0642 -5.4)",
+          "oklch(86% 0.0411 -5.4)",
+          "oklch(95% 0.0180 -5.4)"
+        ]
+      },
+      "lavender": {
+        "role": "primary",
+        "displayName": "Лаванда",
+        "canonical": "#795B9D",
+        "tonalRamp": [
+          "oklch(15% 0.0216 -52.8)",
+          "oklch(27% 0.0419 -52.8)",
+          "oklch(39% 0.0609 -52.8)",
+          "oklch(51% 0.0676 -52.8)",
+          "oklch(63% 0.0676 -52.8)",
+          "oklch(75% 0.0507 -52.8)",
+          "oklch(86% 0.0325 -52.8)",
+          "oklch(95% 0.0142 -52.8)"
+        ]
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "rail",
+        "value": "700dp"
+      }
+    ],
+    "motion": [
+      {
+        "name": "selection",
+        "value": "animateDpAsState",
+        "purpose": "Ширина индикатора вкладки"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Выбрать файлы",
+      "kind": "button",
+      "refersTo": "pick",
+      "description": "Открывает системный выбор файлов.",
+      "html": "<button class=\"ds-pick\" ><span>Выбрать файлы<small style=\"display:block;font:400 13px/18px Roboto,sans-serif;opacity:.83\">На устройстве</small></span><svg aria-hidden=\"true\" width=\"66\" height=\"66\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-width=\".72\" d=\"M1 5h.001M1 6h.001M1 7h.001M1 8h.001M1 9h.001M1 10h.001M1 11h.001M1 12h.001M1 13h.001M1 14h.001M1 15h.001M1 16h.001M1 17h.001M1 18h.001M1 19h.001M2 19h.001M3 19h.001M4 19h.001M5 1h.001M5 2h.001M5 3h.001M5 4h.001M5 5h.001M5 6h.001M5 7h.001M5 8h.001M5 9h.001M5 10h.001M5 11h.001M5 12h.001M5 13h.001M5 14h.001M5 15h.001M5 16h.001M5 19h.001M6 1h.001M6 16h.001M6 19h.001M7 1h.001M7 16h.001M7 19h.001M8 1h.001M8 16h.001M8 19h.001M9 1h.001M9 16h.001M9 19h.001M10 1h.001M10 16h.001M10 19h.001M11 1h.001M11 16h.001M11 19h.001M12 1h.001M12 16h.001M12 19h.001M13 1h.001M13 16h.001M13 19h.001M14 1h.001M14 2h.001M14 3h.001M14 4h.001M14 5h.001M14 6h.001M14 16h.001M14 19h.001M15 2h.001M15 6h.001M15 16h.001M15 19h.001M16 3h.001M16 6h.001M16 16h.001M17 4h.001M17 6h.001M17 16h.001M18 5h.001M18 6h.001M18 16h.001M19 6h.001M19 7h.001M19 8h.001M19 9h.001M19 10h.001M19 11h.001M19 12h.001M19 13h.001M19 14h.001M19 15h.001M19 16h.001\"/><path stroke-width=\"1.1\" d=\"M9 10H15M12 7V13\"/></svg></button>",
+      "css": ".ds-pick{border:0;background:#29292b;color:white;display:flex;align-items:center;justify-content:space-between;font:500 14px Roboto,sans-serif;cursor:pointer;width:100%;text-align:left;padding:24px 20px;font-size:22px;font-weight:600;border-radius:14px}.ds-pick:hover{opacity:.94}.ds-pick:focus-visible{outline:2px solid #42678f;outline-offset:3px}.ds-pick:active{opacity:.8}"
+    },
+    {
+      "name": "Основное действие",
+      "kind": "button",
+      "refersTo": "primary",
+      "description": "Запускает операцию.",
+      "html": "<button class=\"ds-primary\" >Создать PDF<svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 12H21M14 5L21 12L14 19\"/></svg></button>",
+      "css": ".ds-primary{border:0;background:#29292b;color:white;display:flex;align-items:center;justify-content:space-between;font:500 14px Roboto,sans-serif;cursor:pointer;width:100%;min-height:56px;padding:8px 24px;font-size:18px;border-radius:10px}.ds-primary:hover{opacity:.94}.ds-primary:focus-visible{outline:2px solid #42678f;outline-offset:3px}.ds-primary:active{opacity:.8}"
+    },
+    {
+      "name": "Применить",
+      "kind": "button",
+      "refersTo": "apply",
+      "description": "Применяет новый цвет.",
+      "html": "<button class=\"ds-apply\" >Применить</button>",
+      "css": ".ds-apply{border:0;background:#29292b;color:white;display:flex;align-items:center;justify-content:space-between;font:500 14px Roboto,sans-serif;cursor:pointer;border-radius:8px;padding:10px 24px}.ds-apply:hover{opacity:.94}.ds-apply:focus-visible{outline:2px solid #42678f;outline-offset:3px}.ds-apply:active{opacity:.8}"
+    },
+    {
+      "name": "Вариант",
+      "kind": "chip",
+      "refersTo": "choice",
+      "description": "Активный вариант формата.",
+      "html": "<button class=\"ds-choice\" role=\"radio\" aria-checked=\"true\">PNG</button>",
+      "css": ".ds-choice{border:0;background:#29292b;color:white;display:flex;align-items:center;justify-content:space-between;font:500 14px Roboto,sans-serif;cursor:pointer;padding:8px 11px;border-radius:6px}.ds-choice:hover{opacity:.94}.ds-choice:focus-visible{outline:2px solid #42678f;outline-offset:3px}.ds-choice:active{opacity:.8}"
+    },
+    {
+      "name": "Вкладка",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Активная вкладка нижней панели.",
+      "html": "<button class=\"ds-tab\" aria-current=\"page\"><span style=\"height:3px;width:36px;background:currentColor;margin-bottom:9px\"></span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10L12 3L21 10V21H14V14H10V21H3Z\"/></svg>Главная</button>",
+      "css": ".ds-tab{border:0;background:#29292b;color:white;display:flex;align-items:center;justify-content:space-between;font:500 14px Roboto,sans-serif;cursor:pointer;background:#f2f2f2;color:#29292b;flex-direction:column;font-size:12px;font-weight:bold;padding:0 12px 9px}.ds-tab:hover{opacity:.94}.ds-tab:focus-visible{outline:2px solid #42678f;outline-offset:3px}.ds-tab:active{opacity:.8}"
+    },
+    {
+      "name": "Готовый файл",
+      "kind": "custom",
+      "refersTo": "paper-ready",
+      "description": "Результат одной операции.",
+      "html": "<span role=\"img\" aria-label=\"Готово\" class=\"ds-ready\"><svg aria-hidden=\"true\" width=\"86\" height=\"86\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-width=\".72\" d=\"M1 5h.001M1 6h.001M1 7h.001M1 8h.001M1 9h.001M1 10h.001M1 11h.001M1 12h.001M1 13h.001M1 14h.001M1 15h.001M1 16h.001M1 17h.001M1 18h.001M1 19h.001M2 19h.001M3 19h.001M4 19h.001M5 1h.001M5 2h.001M5 3h.001M5 4h.001M5 5h.001M5 6h.001M5 7h.001M5 8h.001M5 9h.001M5 10h.001M5 11h.001M5 12h.001M5 13h.001M5 14h.001M5 15h.001M5 16h.001M5 19h.001M6 1h.001M6 16h.001M6 19h.001M7 1h.001M7 16h.001M7 19h.001M8 1h.001M8 16h.001M8 19h.001M9 1h.001M9 16h.001M9 19h.001M10 1h.001M10 16h.001M10 19h.001M11 1h.001M11 16h.001M11 19h.001M12 1h.001M12 16h.001M12 19h.001M13 1h.001M13 16h.001M13 19h.001M14 1h.001M14 2h.001M14 3h.001M14 4h.001M14 5h.001M14 6h.001M14 16h.001M14 19h.001M15 2h.001M15 6h.001M15 16h.001M15 19h.001M16 3h.001M16 6h.001M16 16h.001M17 4h.001M17 6h.001M17 16h.001M18 5h.001M18 6h.001M18 16h.001M19 6h.001M19 7h.001M19 8h.001M19 9h.001M19 10h.001M19 11h.001M19 12h.001M19 13h.001M19 14h.001M19 15h.001M19 16h.001\"/><path stroke-width=\"1.1\" d=\"M9 10L11 12L15 8\"/></svg></span>",
+      "css": ".ds-ready{display:inline-flex;color:#29292b;background:#f2f2f2}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Лист с загнутым углом",
+    "overview": "На телефоне взгляд сначала попадает на «Выбрать файлы». Справа от надписи виден точечный контур листа с плюсом. Когда документ готов, в том же контуре появляется галочка.\n\nВ режиме Operate важна скорость повторных действий. Два частых сценария доступны сразу под основной кнопкой. Ниже можно открыть недавний файл или сразу им поделиться.",
+    "keyCharacteristics": [
+      "Один крупный акцент на главном экране.",
+      "Линейные значки действий и точечный силуэт файла.",
+      "Подписи под всеми тремя вкладками."
+    ],
+    "rules": [],
+    "dos": [
+      "Do Сохраняйте названия вкладок при смене темы.",
+      "Do Разделяйте формат, размер и число страниц точкой «·»."
+    ],
+    "donts": [
+      "Don't Не обозначайте выбранную вкладку одним цветом.",
+      "Don't Не подставляйте исходный HEX палитры напрямую вместо цвета кнопки."
+    ]
+  }
+}

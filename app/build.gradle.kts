@@ -20,8 +20,8 @@ android {
         applicationId = "com.example.file_converter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "2.2"
+        versionCode = 6
+        versionName = "3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -47,14 +47,12 @@ dependencies {
     constraints {
         listOf("bcprov","bcpkix","bcutil").forEach { implementation("org.bouncycastle:$it-jdk15to18:1.84") }
     }
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation("androidx.media3:media3-transformer:1.9.0")
     implementation("androidx.media3:media3-effect:1.9.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("androidx.compose.material:material-icons-core:1.7.8")
-    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

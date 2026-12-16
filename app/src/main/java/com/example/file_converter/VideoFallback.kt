@@ -14,9 +14,9 @@ suspend fun cpuVideo(input:File,out:File,opt:Options){
     val audio=MediaExtractor()
     try {
         reader.setDataSource(input.path)
-        val start=opt.start*1000000L
+        val start=0L
         val duration=reader.extractMetadata(9)!!.toLong()*1000L
-        val end=if(opt.end==0)duration else min(duration,opt.end*1000000L)
+        val end=duration
         require(end>start)
         if(end-start>60000000L)throw Problem(R.string.short_video)
         val first=reader.getFrameAtTime(start,MediaMetadataRetriever.OPTION_CLOSEST)?:throw IOException()
@@ -38,7 +38,7 @@ suspend fun cpuVideo(input:File,out:File,opt:Options){
             val mux=MediaMuxer(out.path,MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             try {
                 var sound=-1
-                if(opt.tool!=Tool.Silent){
+                run {
                     audio.setDataSource(input.path)
                     val index=(0 until audio.trackCount).firstOrNull {audio.getTrackFormat(it).getString("mime")!!.startsWith("audio/")}
                     if(index!=null){

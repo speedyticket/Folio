@@ -2,7 +2,4 @@
     <shortcut android:shortcutId="pdf" android:shortcutShortLabel="@string/pdf">
         <intent android:action="com.example.file_converter.pdf" android:targetPackage="com.example.file_converter" android:targetClass="com.example.file_converter.MainActivity"/>
     </shortcut>
-    <shortcut android:shortcutId="scan" android:shortcutShortLabel="@string/scan">
-        <intent android:action="com.example.file_converter.scan" android:targetPackage="com.example.file_converter" android:targetClass="com.example.file_converter.MainActivity"/>
-    </shortcut>
 </shortcuts>

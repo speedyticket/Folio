@@ -15,27 +15,10 @@ class QualityTest {
     @After fun done(){root.deleteRecursively()}
     fun engine(o:Options)=Engine(app,File(root,java.util.UUID.randomUUID().toString()).apply {mkdirs()},o){_,_->}
     fun source(file:File,k:Kind=Kind.Image)=Source(Uri.fromFile(file),file.name,k,0,0)
-    @Test fun tilted()=runBlocking {
-        val bitmap=Bitmap.createBitmap(1200,840,Bitmap.Config.ARGB_8888)
-        val canvas=Canvas(bitmap)
-        canvas.drawColor(Color.WHITE)
-        canvas.rotate(-5f,600f,420f)
-        val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{ textSize=39f }
-        val lines=listOf("Сведения о документе","Декабрь 2026","Android Studio","Номер заказа 12345")
-        lines.forEachIndexed { i,s ->canvas.drawText(s,75f,130f+i*100,paint) }
-        val result=Neural(app).use { it.read(bitmap).map {it.text} }
-        android.util.Log.i("Quality","Paddle $result")
-        assertTrue(result.contains("Android Studio") && result.any {it.contains("документ")})
-        val file=File(root,"tilt.jpg")
-        bitmap.write(file,Tool.JPEG,90)
-        val pdf=engine(Options(Tool.Searchable)).process(listOf(source(file)),null).first.single()
-        val txt=engine(Options(Tool.Text)).process(listOf(source(pdf,Kind.PDF)),null).second!!
-        assertTrue(txt.contains("Android"))
-    }
     @Test fun archives()=runBlocking {
         val data="Привет".toByteArray()
         val zip=archive(File(root,"test.zip"),listOf("test.txt" to {data.inputStream()}))
-        assertArrayEquals(data,unpack(zip,root,false).first.single().readBytes())
+        java.util.zip.ZipFile(zip).use { assertArrayEquals(data,it.getInputStream(it.entries().nextElement()).readBytes()) }
     }
     @Test fun hundred()=runBlocking {
         val random=java.util.Random(42)
@@ -58,7 +41,7 @@ class QualityTest {
         var peak=0
         val watch=launch(Dispatchers.Default){while(isActive){peak=maxOf(peak,Debug.getPss().toInt());delay(200)}}
         val start=System.currentTimeMillis()
-        val result=engine(Options()).process(inputs,null).first.single()
+        val result=engine(Options()).process(inputs).single()
         watch.cancelAndJoin()
         android.util.Log.i("Quality","100 pages ms=${System.currentTimeMillis()-start} peakKiB=$peak bytes=${result.length()} input=${inputs.sumOf {File(it.uri.path!!).length()}}")
         android.os.ParcelFileDescriptor.open(result,android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->

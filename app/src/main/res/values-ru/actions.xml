@@ -1,98 +1,98 @@
 <resources>
     <string name="delete_file">Удалить файл с устройства</string>
     <string name="rename_file">Переименовать</string>
-    <string name="pdf" formatted="false">Создать PDF</string>
-    <string name="scan" formatted="false">Распознать текст</string>
-    <string name="convert" formatted="false">Конвертировать</string>
-    <string name="too_many" formatted="false">Выберите до 200 страниц или файлов</string>
-    <string name="unreadable" formatted="false">Не удалось прочитать файл</string>
-    <string name="unsupported" formatted="false">Выберите отдельно изображения, PDF или один TXT</string>
-    <string name="folder" formatted="false">Выберите доступную папку</string>
-    <string name="empty" formatted="false">Нет содержимого. Для скана попробуйте OCR</string>
-    <string name="large" formatted="false">Проверьте свободное место, размер и кодировку</string>
-    <string name="ocr_fail" formatted="false">Не удалось запустить OCR</string>
-    <string name="too_small" formatted="false">Одна страница превышает лимит. Увеличьте лимит или снизьте качество</string>
-    <string name="locked" formatted="false">Сначала снимите пароль с PDF</string>
-    <string name="animation" formatted="false">Разрешите первый кадр GIF или анимации</string>
-    <string name="empty_page" formatted="false">[Текст не найден]</string>
-    <string name="error" formatted="false">Проверьте доступ, формат файлов и свободное место</string>
-    <string name="invalid" formatted="false">Проверьте номера страниц или размеры изображения</string>
-    <string name="memory" formatted="false">Недостаточно памяти. Уменьшите разрешение</string>
-    <string name="cancelled" formatted="false">Отменено. Проверьте папку на наличие неполных файлов</string>
-    <string name="home" formatted="false">Главная</string>
-    <string name="tools" formatted="false">Инструменты</string>
-    <string name="history" formatted="false">История</string>
-    <string name="recent" formatted="false">Недавние файлы</string>
-    <string name="settings" formatted="false">Настройки</string>
-    <string name="pick" formatted="false">Выбрать файлы</string>
-    <string name="photo" formatted="false">Фото в PDF</string>
-    <string name="local" formatted="false">Файлы обрабатываются на устройстве</string>
-    <string name="none" formatted="false">Здесь появятся готовые файлы</string>
-    <string name="clear" formatted="false">Очистить только историю</string>
-    <string name="close" formatted="false">Закрыть</string>
-    <string name="open" formatted="false">Открыть</string>
-    <string name="share" formatted="false">Поделиться</string>
-    <string name="save" formatted="false">Сохранить</string>
-    <string name="copy" formatted="false">Копировать</string>
-    <string name="remove" formatted="false">Убрать</string>
-    <string name="rotate" formatted="false">Повернуть</string>
-    <string name="again" formatted="false">Изменить параметры</string>
-    <string name="add" formatted="false">Добавить</string>
-    <string name="sort" formatted="false">Сортировка</string>
-    <string name="original" formatted="false">Исходный порядок</string>
-    <string name="date" formatted="false">Дата ↑</string>
-    <string name="name" formatted="false">Имя</string>
-    <string name="quality" formatted="false">Качество</string>
-    <string name="balanced" formatted="false">Баланс</string>
-    <string name="ai" formatted="false">Для нейросетей</string>
-    <string name="high" formatted="false">Высокое</string>
-    <string name="small" formatted="false">Минимальный размер</string>
-    <string name="more" formatted="false">Дополнительно</string>
-    <string name="page" formatted="false">Страница</string>
-    <string name="pages" formatted="false">Страницы по порядку, например 3,1-2 или пусто для всех</string>
-    <string name="margin" formatted="false">Поля (пт)</string>
-    <string name="size" formatted="false">Длинная сторона (пкс)</string>
-    <string name="limit" formatted="false">Делить по МБ (0 = без деления)</string>
-    <string name="natural" formatted="false">По фото</string>
-    <string name="landscape" formatted="false">A4 альбомный</string>
-    <string name="make_share" formatted="false">Создать и поделиться</string>
-    <string name="downloads" formatted="false">Загрузки / File Converter</string>
-    <string name="choose" formatted="false">Выбрать папку</string>
-    <string name="selected_folder" formatted="false">Выбранная папка</string>
-    <string name="cancel" formatted="false">Отменить</string>
-    <string name="processing" formatted="false">Обработка</string>
-    <string name="saving" formatted="false">Сохранение</string>
-    <string name="done" formatted="false">Сохранено</string>
-    <string name="camera" formatted="false">Камера</string>
-    <string name="text" formatted="false">Извлечь текст</string>
-    <string name="split" formatted="false">Разделить по страницам</string>
-    <string name="merge" formatted="false">Собрать PDF</string>
-    <string name="contrast" formatted="false">Повысить контраст · оттенки серого</string>
-    <string name="edit" formatted="false">Изменить</string>
-    <string name="crop" formatted="false">Обрезка (%) · слева, сверху, справа, снизу</string>
-    <string name="tilt" formatted="false">Выравнивание (°)</string>
-    <string name="appearance" formatted="false">Оформление</string>
-    <string name="system" formatted="false">Системная</string>
-    <string name="light" formatted="false">Светлая</string>
-    <string name="dark" formatted="false">Тёмная</string>
-    <string name="reset" formatted="false">Сбросить оформление</string>
-    <string name="preview" formatted="false">Предпросмотр</string>
-    <string name="back" formatted="false">Назад</string>
-    <string name="result" formatted="false">Текст документа</string>
-    <string name="missing" formatted="false">Файл перемещён, недоступен или нет подходящего приложения</string>
-    <string name="remember" formatted="false">Запоминать качество</string>
-    <string name="ocr_models" formatted="false">Локальный OCR · русский + английский · 7,6 МиБ</string>
-    <string name="about" formatted="false">Код и лицензии</string>
-    <string name="drag" formatted="false">Удерживайте для перемещения</string>
-    <string name="share_all" formatted="false">Поделиться всеми</string>
-    <string name="wait" formatted="false">Завершите или отмените задачу перед импортом</string>
-    <string name="custom" formatted="false">Свой цвет</string>
-    <string name="export" formatted="false">Сохранить копию</string>
-    <string name="language" formatted="false">Распознавание</string>
-    <string name="photo_hint" formatted="false">Фото → PDF, JPEG, PNG, WebP</string>
-    <string name="pdf_hint" formatted="false">PDF → PDF, TXT, JPEG, PNG, WebP</string>
-    <string name="txt_hint" formatted="false">Текст → PDF</string>
-    <string name="hint_ai" formatted="false">Мелкие детали · 2600 пкс · 89% · деление по размеру в настройках</string>
-    <string name="order_hint" formatted="false">Зажмите миниатюру для перемещения</string>
-    <string name="forget" formatted="false">Убрать из истории</string>
+    <string name="pdf">Создать PDF</string>
+    <string name="convert">Конвертировать</string>
+    <string name="too_many">Выберите до 200 страниц или файлов</string>
+    <string name="unreadable">Не удалось прочитать файл</string>
+    <string name="unsupported">Выберите фото, PDF, аудио или видео. Для ZIP выберите несколько файлов.</string>
+    <string name="folder">Выберите доступную папку</string>
+    <string name="empty">Файл пуст</string>
+    <string name="large">Проверьте свободное место и размер файлов (до 512 МБ за раз)</string>
+    <string name="locked">Сначала снимите пароль с PDF</string>
+    <string name="animation">Выберите статичное изображение вместо GIF или анимации</string>
+    <string name="error">Проверьте доступ, формат файлов и свободное место</string>
+    <string name="invalid">Проверьте номера страниц или размеры изображения</string>
+    <string name="memory">Недостаточно памяти. Уменьшите разрешение</string>
+    <string name="cancelled">Отменено. Проверьте папку на наличие неполных файлов</string>
+    <string name="home">Главная</string>
+    <string name="tools">Инструменты</string>
+    <string name="history">История</string>
+    <string name="recent">Недавние файлы</string>
+    <string name="settings">Настройки</string>
+    <string name="pick">Выбрать файлы</string>
+    <string name="photo">Фото в PDF</string>
+    <string name="local">На устройстве</string>
+    <string name="none">Здесь появятся готовые файлы</string>
+    <string name="clear">Очистить только историю</string>
+    <string name="open">Открыть</string>
+    <string name="share">Поделиться</string>
+    <string name="remove">Убрать</string>
+    <string name="rotate">Повернуть</string>
+    <string name="again">Повторить конвертацию</string>
+    <string name="add">Добавить</string>
+    <string name="name">Имя</string>
+    <string name="quality">Качество</string>
+    <string name="more">Дополнительно</string>
+    <string name="page">Страница</string>
+    <string name="pages">Страницы (3,1-2 или пусто для всех)</string>
+    <string name="margin">Поля (пт)</string>
+    <string name="size">Длинная сторона (пкс)</string>
+    <string name="natural">По фото</string>
+    <string name="landscape">A4 альбомный</string>
+    <string name="downloads">Загрузки / File Converter</string>
+    <string name="choose">Выбрать папку</string>
+    <string name="selected_folder">Выбранная папка</string>
+    <string name="cancel">Отменить</string>
+    <string name="processing">Обработка</string>
+    <string name="saving">Сохранение</string>
+    <string name="done">Сохранено</string>
+    <string name="split">Разделить по страницам</string>
+    <string name="merge">Объединить или изменить страницы</string>
+    <string name="appearance">Оформление</string>
+    <string name="system">Системная</string>
+    <string name="light">Светлая</string>
+    <string name="dark">Тёмная</string>
+    <string name="reset">Сбросить оформление</string>
+    <string name="preview">Предпросмотр</string>
+    <string name="back">Назад</string>
+    <string name="missing">Файл перемещён, недоступен или нет подходящего приложения</string>
+    <string name="remember">Запоминать качество</string>
+    <string name="drag">Удерживайте для перемещения</string>
+    <string name="share_all">Поделиться всеми</string>
+    <string name="custom">Свой цвет</string>
+    <string name="export">Сохранить копию</string>
+    <string name="forget">Убрать из истории</string>
+    <string name="short_video">Программная конвертация поддерживает видео до 60 секунд</string>
+    <string name="media_error">Проверьте длительность и поддержку кодека на устройстве</string>
+    <string name="pending">Очередь</string>
+    <string name="replace_warning">Открыть следующий запрос и сбросить текущие правки? При отмене оба набора сохранятся.</string>
+    <string name="visual">По страницам</string>
+    <string name="video_tool">Видео в MP4</string>
+    <string name="audio_tool">Аудио в M4A</string>
+    <string name="tip">В галерее выберите фото, нажмите «Поделиться» и «Создать PDF».</string>
+    <string name="images">Изображения</string>
+    <string name="keep">Файлы останутся на устройстве.</string>
+    <string name="count_pages">%1$d стр.</string>
+    <string name="batch">Файлы · %1$d</string>
+    <string name="image_formats">В JPEG, PNG или WebP</string>
+    <string name="to_images">Страницы в изображения</string>
+    <string name="media">Аудио и видео</string>
+    <string name="options">Параметры</string>
+    <string name="split_short">Разделить</string>
+    <string name="up">Переместить выше</string>
+    <string name="down">Переместить ниже</string>
+    <string name="paper">Формат страницы</string>
+    <string name="palette">Акцентный цвет</string>
+    <string name="graphite">Графит</string>
+    <string name="sage">Шалфей</string>
+    <string name="steel">Сталь</string>
+    <string name="sand">Песок</string>
+    <string name="rose">Роза</string>
+    <string name="lavender">Лаванда</string>
+    <string name="apply_color">Применить</string>
+    <string name="dynamic_color">Цвета обоев</string>
+    <string name="change">Изменить параметры</string>
+    <string name="quick_image">Формат фото</string>
+    <string name="one_page">%1$d стр.</string>
 </resources>

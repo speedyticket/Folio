@@ -16,7 +16,7 @@ class ScreenTest {
     @Test fun tabs(){
         rule.onNodeWithText("Choose files").assertIsDisplayed()
         rule.onNodeWithText("Tools").performClick()
-        rule.onNodeWithText("Camera").assertIsDisplayed()
+        rule.onNodeWithText("Split into pages").assertIsDisplayed()
         rule.onNodeWithText("History").performClick()
         rule.onNodeWithText("Completed files will appear here").assertIsDisplayed()
         rule.onNodeWithContentDescription("Settings").performClick()

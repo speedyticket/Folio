@@ -14,5 +14,5 @@ class RulesTest {
     @Test fun sanitize(){ assertEquals("a_b_",safeName("..a/b?")) }
     @Test fun memoryBound(){ assertTrue(sample(100000,100000,4000)>=64) }
     @Test fun preserveSmall(){ assertEquals(1,sample(800,600,2400)) }
-    @Test fun compatible(){ assertEquals(listOf(Tool.Pdf),toolsFor(Kind.Text));assertFalse(Tool.Text in toolsFor(Kind.Image)) }
+    @Test fun compatible(){ assertTrue(toolsFor(Kind.Binary).isEmpty());assertFalse(Tool.Split in toolsFor(Kind.Image)) }
 }

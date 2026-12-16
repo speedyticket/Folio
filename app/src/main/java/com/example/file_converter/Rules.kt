@@ -1,34 +1,22 @@
 package com.example.file_converter
 
-enum class Kind { Image, PDF, Text, Archive, Video, Audio, Binary }
+enum class Kind { Image, PDF, Video, Audio, Binary }
 enum class Tool(val ext:String, val mime:String) {
-    Gif("gif","image/gif"),
-    Zip("zip","application/zip"), Unzip("","*/*"), Inspect("txt","text/plain"),
-    LongImage("jpg","image/jpeg"), Compress("pdf","application/pdf"), Searchable("pdf","application/pdf"),
-    Video("mp4","video/mp4"), Silent("mp4","video/mp4"), Audio("m4a","audio/mp4"), Frame("jpg","image/jpeg"),
-    Pdf("pdf","application/pdf"), Scan("txt","text/plain"), Text("txt","text/plain"),
-    Split("pdf","application/pdf"), PNG("png","image/png"), JPEG("jpg","image/jpeg"), WebP("webp","image/webp")
+    Zip("zip","application/zip"), Video("mp4","video/mp4"), Audio("m4a","audio/mp4"),
+    Pdf("pdf","application/pdf"), Split("pdf","application/pdf"),
+    PNG("png","image/png"), JPEG("jpg","image/jpeg"), WebP("webp","image/webp")
 }
 fun toolsFor(kind:Kind) = when(kind) {
-    Kind.Image -> listOf(Tool.Pdf,Tool.Scan,Tool.Searchable,Tool.LongImage,Tool.JPEG,Tool.PNG,Tool.WebP)
-    Kind.PDF -> listOf(Tool.Pdf,Tool.Split,Tool.Text,Tool.Scan,Tool.Searchable,Tool.Compress,Tool.PNG,Tool.JPEG,Tool.WebP)
-    Kind.Archive -> listOf(Tool.Inspect,Tool.Unzip)
-    Kind.Video -> listOf(Tool.Video,Tool.Audio,Tool.Silent,Tool.Frame,Tool.Gif)
+    Kind.Image -> listOf(Tool.Pdf,Tool.JPEG,Tool.PNG,Tool.WebP)
+    Kind.PDF -> listOf(Tool.Pdf,Tool.Split,Tool.PNG,Tool.JPEG,Tool.WebP)
+    Kind.Video -> listOf(Tool.Video,Tool.Audio)
     Kind.Audio -> listOf(Tool.Audio)
-    Kind.Binary -> listOf(Tool.Zip)
-    Kind.Text -> listOf(Tool.Pdf)
-}
-enum class Profile(val edge:Int,val quality:Int) {
-    Balanced(2200,85), AI(2600,89), High(3600,96), Small(1400,70)
+    Kind.Binary -> emptyList()
 }
 data class Options(
-    val tool:Tool=Tool.Pdf, val name:String="Document", val profile:Profile=Profile.Balanced,
-    val range:String="", val limit:Int=0, val paper:Int=0, val margin:Int=0,
-    val quality:Int=profile.quality, val edge:Int=profile.edge, val contrast:Boolean=false,
-    val language:String="Paddle", val encoding:String="UTF-8", val firstFrame:Boolean=false,
-    val pack:Boolean=false,val start:Int=0,val end:Int=0,val height:Int=720,val bitrate:Int=128,
-    val normalize:Boolean=false,val color:Int=0,
-    val autoSaveText:Boolean=false,val shareResult:Boolean=false,val autoSheet:Boolean=false
+    val tool:Tool=Tool.Pdf, val name:String="Document",
+    val range:String="", val paper:Int=0, val margin:Int=0,
+    val quality:Int=85, val edge:Int=2200, val height:Int=720, val bitrate:Int=128
 )
 const val MAX=200
 fun pages(spec:String,count:Int):List<Int> {

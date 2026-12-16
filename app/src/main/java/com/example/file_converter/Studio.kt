@@ -12,7 +12,7 @@ import org.json.JSONArray
 import java.io.File
 import java.util.UUID
 
-data class Look(val mode:Int=0,val accent:String="45565C")
+data class Look(val mode:Int=0,val accent:String="38393B")
 data class Progress(val label:Int,val index:Int=0,val total:Int=0)
 class Studio(val app:Application):AndroidViewModel(app){
     private val prefs=app.getSharedPreferences("studio",0)
@@ -20,18 +20,15 @@ class Studio(val app:Application):AndroidViewModel(app){
     private val work=File(app.cacheDir,"work")
     var tab by mutableIntStateOf(0)
     var settings by mutableStateOf(false)
-    var look by mutableStateOf(Look(prefs.getInt("mode",0),prefs.getString("accent",null)?:"45565C"))
+    var look by mutableStateOf(Look(prefs.getInt("mode",0),prefs.getString("accent",null)?:"38393B"))
     var rememberQuality by mutableStateOf(prefs.getBoolean("remember",true))
     var folder by mutableStateOf(prefs.getString("folder",null)?.let(Uri::parse))
     var sources by mutableStateOf(emptyList<Source>())
     var options by mutableStateOf(Options())
     var results by mutableStateOf(emptyList<ResultFile>())
     var history by mutableStateOf(loadHistory())
-    var text by mutableStateOf<String?>(null)
     var message by mutableStateOf<String?>(null)
-    var autoShare by mutableStateOf(false)
     var quick by mutableStateOf<Tool?>(null)
-    var camera:Uri?=null
     var pending:Tool?=null
     var append=false
     data class Request(val inputs:List<Uri>,val tool:Tool?)
@@ -39,7 +36,7 @@ class Studio(val app:Application):AndroidViewModel(app){
     fun next(){
         if(queue.isEmpty() || status.value!=null)return
         val item=queue.removeAt(0)
-        select(item.inputs,item.tool)
+        select(item.inputs,item.tool,instant=item.tool==Tool.Pdf)
     }
     fun expand(){
         val snapshot=sources
@@ -75,9 +72,15 @@ class Studio(val app:Application):AndroidViewModel(app){
     val progress=status.asStateFlow()
     init {
         viewModelScope.launch(Dispatchers.IO){
-            for(dir in listOf(work,File(app.cacheDir,"camera"))) dir.listFiles()?.filter {
-                it.lastModified()<System.currentTimeMillis()-86400000L
-            }?.forEach { it.deleteRecursively() }
+            if(!prefs.getBoolean("clean3",false)){
+                File(app.filesDir,"ocr").deleteRecursively()
+                File(app.cacheDir,"camera").deleteRecursively()
+                for(type in listOf("Image","PDF","Text","Archive","Video","Audio","Binary"))
+                    app.deleteSharedPreferences("presets_"+type)
+                prefs.edit().remove("profile").putBoolean("clean3",true).apply()
+            }
+            work.listFiles()?.filter { it.lastModified()<System.currentTimeMillis()-86400000L }
+                ?.forEach { it.deleteRecursively() }
         }
     }
     fun appearance(value:Look){
@@ -101,19 +104,18 @@ class Studio(val app:Application):AndroidViewModel(app){
         val array=JSONArray(prefs.getString("history","[]"))
         List(array.length()){ i ->
             val item=array.getJSONArray(i)
-            ResultFile(Uri.parse(item.getString(0)),item.getString(1),item.getString(2),item.getLong(3))
+            ResultFile(Uri.parse(item.getString(0)),item.getString(1),item.getString(2),item.getLong(3),item.optLong(4),item.optInt(5))
         }
     }.getOrDefault(emptyList())
     fun record(items:List<ResultFile>){
         history=items.distinctBy { it.uri }.take(100)
         val data=JSONArray()
-        history.forEach { data.put(JSONArray().put(it.uri.toString()).put(it.name).put(it.mime).put(it.bytes)) }
+        history.forEach { data.put(JSONArray().put(it.uri.toString()).put(it.name).put(it.mime).put(it.bytes).put(it.created).put(it.pages)) }
         prefs.edit().putString("history",data.toString()).apply()
     }
     fun receive(intent:Intent){
         if(intent.action in listOf(Intent.ACTION_SEND,Intent.ACTION_SEND_MULTIPLE)){
             val tool=when(intent.component?.shortClassName){
-                ".Scan" -> Tool.Scan
                 ".Pdf" -> Tool.Pdf
                 else -> null
             }
@@ -122,16 +124,15 @@ class Studio(val app:Application):AndroidViewModel(app){
                 if(sources.isNotEmpty() || status.value!=null){
                     if(queue.size>=10)throw Problem(R.string.too_many)
                     queue.add(Request(items,tool))
-                } else select(items,tool)
+                } else select(items,tool,instant=tool==Tool.Pdf)
             }
             catch(_:Exception){ message=app.getString(R.string.unreadable) }
         } else when(intent.action){
             "com.example.file_converter.pdf" -> quick=Tool.Pdf
-            "com.example.file_converter.scan" -> quick=Tool.Scan
         }
     }
 
-    fun select(uris:List<Uri>,requested:Tool?,add:Boolean=false){
+    fun select(uris:List<Uri>,requested:Tool?,add:Boolean=false,instant:Boolean=false){
         if(uris.isEmpty()) return
         val old=if(add) sources else emptyList()
         runTask {
@@ -146,20 +147,20 @@ class Studio(val app:Application):AndroidViewModel(app){
                 }
             }
             val kind=fresh.first().kind
-            val zip=requested==Tool.Zip || fresh.any {it.kind!=kind} || (fresh.size>1 && kind in listOf(Kind.Audio,Kind.Video,Kind.Archive,Kind.Text))
-            if(add && fresh.any {it.kind!=old.first().kind})throw Problem(R.string.unsupported)
-            if(!zip && (
-                requested!=null && requested !in toolsFor(kind))) throw Problem(R.string.unsupported)
+            val mixed=fresh.any {it.kind!=kind}
+            val onlyZip=mixed || kind==Kind.Binary || (fresh.size>1 && kind in listOf(Kind.Audio,Kind.Video))
+            if(onlyZip && (fresh.size<2 || requested!=null && requested!=Tool.Zip)) throw Problem(R.string.unsupported)
+            if(requested!=null && requested!=Tool.Zip && requested !in toolsFor(kind)) throw Problem(R.string.unsupported)
             if(!add){
-                val profile=if(rememberQuality) Profile.entries.getOrNull(prefs.getInt("profile",0))?:Profile.Balanced else Profile.Balanced
-                options=Options(if(zip)Tool.Zip else requested?:toolsFor(kind).first(),safeName(fresh.first().name.substringBeforeLast('.')),profile,
-                    quality=if(rememberQuality) prefs.getInt("quality",profile.quality) else profile.quality,
-                    edge=if(rememberQuality) prefs.getInt("edge",profile.edge) else profile.edge)
+                val tool=if(onlyZip) Tool.Zip else requested?:toolsFor(kind).first()
+                options=Options(tool,safeName(fresh.first().name.substringBeforeLast('.')),
+                    quality=if(rememberQuality) prefs.getInt("quality",85).coerceIn(1,100) else 85,
+                    edge=if(rememberQuality) prefs.getInt("edge",2200).coerceIn(320,4096) else 2200)
             }
             sources=fresh
             settings=false
             results=emptyList()
-            text=null
+            if(instant && kind==Kind.Image) export()
         }
     }
     fun runTask(action:suspend ()->Unit){
@@ -172,51 +173,34 @@ class Studio(val app:Application):AndroidViewModel(app){
             catch(e:Problem){ message=listOf(app.getString(e.id),e.detail).filter(String::isNotBlank).joinToString("\n") }
             catch(_:OutOfMemoryError){ message=app.getString(R.string.memory) }
             catch(_:IllegalArgumentException){ message=app.getString(R.string.invalid) }
+            catch(_:SecurityException){ message=app.getString(R.string.missing) }
+            catch(_:java.io.FileNotFoundException){ message=app.getString(R.string.missing) }
+            catch(_:com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException){ message=app.getString(R.string.locked) }
             catch(_:Exception){ message=app.getString(R.string.error) }
             finally { status.value=null }
         }
     }
-    fun convert(share:Boolean=false){
+    fun convert()=runTask { export() }
+
+    private suspend fun export(){
         val inputs=sources
         val opt=options
-        val edited=text
         val target=folder
-        if(target==null && Build.VERSION.SDK_INT<29 && (edited!=null || opt.tool !in listOf(Tool.Scan,Tool.Text,Tool.Inspect))){
-            message=app.getString(R.string.folder)
-            return
-        }
-        if(rememberQuality) prefs.edit().putInt("profile",opt.profile.ordinal).putInt("quality",opt.quality).putInt("edge",opt.edge).apply()
-        runTask {
-            val dir=File(work,UUID.randomUUID().toString())
-            try {
-                val (ready,recognized)=withContext(Dispatchers.IO){
-                    check(dir.mkdirs())
-                    Engine(app,dir,opt){ i,n -> status.value=Progress(R.string.processing,i,n) }.process(inputs,edited)
-                }
-                val batch=if(recognized!=null){
-                    text=recognized
-                    if(!opt.autoSaveText || opt.tool==Tool.Inspect)return@runTask
-                    withContext(Dispatchers.IO){
-                        listOf(File(dir,safeName(opt.name)+".txt").apply {writeText(recognized)})
-                    }
-                }else ready
-                val mime=if(opt.pack && batch.singleOrNull()?.extension=="zip")Tool.Zip.mime else opt.tool.mime
-                val saved=files.save(batch,mime,target){ i,n -> status.value=Progress(R.string.saving,i,n) }
-                results=saved
-                record(saved+history)
-                autoShare=share || opt.shareResult
-            } finally { withContext(NonCancellable+Dispatchers.IO){ dir.deleteRecursively() } }
-        }
+        if(target==null && Build.VERSION.SDK_INT<29) throw Problem(R.string.folder)
+        if(rememberQuality) prefs.edit().putInt("quality",opt.quality).putInt("edge",opt.edge).apply()
+        val dir=File(work,UUID.randomUUID().toString())
+        try {
+            val engine=Engine(app,dir,opt){ i,n -> status.value=Progress(R.string.processing,i,n) }
+            val batch=withContext(Dispatchers.IO){
+                check(dir.mkdirs())
+                engine.process(inputs)
+            }
+            val saved=files.save(batch,opt.tool.mime,target){ i,n -> status.value=Progress(R.string.saving,i,n) }
+            results=saved.map { it.copy(pages=if(opt.tool==Tool.Split) 1 else engine.pageCount) }
+            record(results+history)
+        } finally { withContext(NonCancellable+Dispatchers.IO){ dir.deleteRecursively() } }
     }
     fun cancel(){ job?.cancel() }
-    fun clearCache()=runTask {
-        withContext(Dispatchers.IO){
-            val active=sources.map { it.uri.lastPathSegment }
-            work.listFiles()?.filter { it.lastModified()<System.currentTimeMillis()-3600000 }?.forEach {it.deleteRecursively()}
-            File(app.cacheDir,"camera").listFiles()?.filter { it.name !in active && it.lastModified()<System.currentTimeMillis()-3600000 }?.forEach {it.delete()}
-        }
-        message=app.getString(R.string.done)
-    }
     fun manage(file:ResultFile,newName:String?){
         runTask {
             val updated=withContext(Dispatchers.IO){
@@ -257,7 +241,7 @@ class Studio(val app:Application):AndroidViewModel(app){
                     target
                 }
                 val saved=files.save(listOf(tmp),file.mime,tree){_,_->}
-                record(saved+history)
+                record(saved.map { it.copy(pages=file.pages) }+history)
                 message=app.getString(R.string.done)+" · "+saved.single().name
             } finally { withContext(NonCancellable+Dispatchers.IO){dir.deleteRecursively()} }
         }
@@ -267,7 +251,6 @@ class Studio(val app:Application):AndroidViewModel(app){
             status.value!=null -> cancel()
             settings -> settings=false
             results.isNotEmpty() -> results=emptyList()
-            text!=null -> text=null
             sources.isNotEmpty() -> sources=emptyList()
             else -> tab=0
         }

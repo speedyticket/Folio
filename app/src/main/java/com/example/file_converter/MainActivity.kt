@@ -6,22 +6,17 @@ import androidx.activity.*
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
-import androidx.core.content.FileProvider
 import kotlinx.coroutines.*
-import java.io.File
 
 class MainActivity:ComponentActivity(){
     private val vm:Studio by viewModels()
     private val documents=registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){ vm.select(it,vm.pending,vm.append) }
     private val photos=registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()){ vm.select(it,vm.pending,vm.append) }
     private val folder=registerForActivityResult(ActivityResultContracts.OpenDocumentTree()){ it?.let(vm::destination) }
-    private val camera=registerForActivityResult(ActivityResultContracts.TakePicture()){ ok ->
-        if(ok) vm.camera?.let { vm.select(listOf(it),if(vm.append)vm.options.tool else vm.pending,vm.append) }
-    }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if(savedInstanceState==null || vm.sources.isEmpty() && vm.progress.value==null) vm.receive(intent)
+        if(savedInstanceState==null) vm.receive(intent)
         setContent { StudioTheme(vm.look){ Workspace(vm,this) } }
     }
     override fun onNewIntent(intent:Intent){
@@ -39,17 +34,6 @@ class MainActivity:ComponentActivity(){
         else documents.launch(arrayOf(mime))
     }
     fun chooseFolder()=attempt { folder.launch(vm.folder) }
-    fun capture(add:Boolean,tool:Tool=Tool.Scan)=attempt {
-        vm.pending=tool
-        vm.append=add
-        val file=File.createTempFile("shot",".jpg",File(cacheDir,"camera").apply { mkdirs() })
-        val uri=FileProvider.getUriForFile(this,"$packageName.camera",file)
-        vm.camera=uri
-        camera.launch(uri)
-    }
-    fun sendText(value:String)=attempt {
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value),null))
-    }
     fun deliver(files:List<ResultFile>,share:Boolean){
         vm.runTask {
             val uris=ArrayList(files.map { it.uri })
