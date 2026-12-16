@@ -19,6 +19,24 @@ class Studio(val app:Application):AndroidViewModel(app){
     private val files=Files(app)
     private val work=File(app.cacheDir,"work")
     var tab by mutableIntStateOf(0)
+    var section by mutableIntStateOf(-1)
+    var locale by mutableStateOf(prefs.getString("locale","").orEmpty())
+    var slots by mutableStateOf(listOf(prefs.getInt("left",0),prefs.getInt("right",1)))
+    var quality by mutableIntStateOf(prefs.getInt("defaultQuality",92))
+    var send by mutableStateOf(false)
+    fun localized()=if(locale.isEmpty()) app as android.content.Context else app.createConfigurationContext(
+        android.content.res.Configuration(app.resources.configuration).apply {setLocale(java.util.Locale.forLanguageTag(this@Studio.locale))})
+    fun setQuality(){
+        prefs.edit().remove("quality").apply()
+        saveDefaults()
+    }
+    fun saveDefaults(){
+        prefs.edit().putString("locale",locale).putInt("left",slots[0]).putInt("right",slots[1])
+            .putInt("defaultQuality",quality).apply()
+    }
+    fun scratch()=work.listFiles().orEmpty().toList()+app.cacheDir.listFiles().orEmpty().filter {
+        it.name.startsWith("thumb") && it.extension=="tmp" || it.name.startsWith("pages") && it.extension=="pdf"
+    }
     var settings by mutableStateOf(false)
     var look by mutableStateOf(Look(prefs.getInt("mode",0),prefs.getString("accent",null)?:"38393B"))
     var rememberQuality by mutableStateOf(prefs.getBoolean("remember",true))
@@ -36,7 +54,7 @@ class Studio(val app:Application):AndroidViewModel(app){
     fun next(){
         if(queue.isEmpty() || status.value!=null)return
         val item=queue.removeAt(0)
-        select(item.inputs,item.tool,instant=item.tool==Tool.Pdf)
+        select(item.inputs,item.tool)
     }
     fun expand(){
         val snapshot=sources
@@ -98,7 +116,7 @@ class Studio(val app:Application):AndroidViewModel(app){
             folder?.takeIf { it!=uri }?.let { runCatching { app.contentResolver.releasePersistableUriPermission(it,flags) } }
             folder=uri
             prefs.edit().putString("folder",uri?.toString()).apply()
-        } catch(_:Exception){ message=app.getString(R.string.folder) }
+        } catch(_:Exception){ message=localized().getString(R.string.folder) }
     }
     private fun loadHistory()=runCatching {
         val array=JSONArray(prefs.getString("history","[]"))
@@ -124,15 +142,15 @@ class Studio(val app:Application):AndroidViewModel(app){
                 if(sources.isNotEmpty() || status.value!=null){
                     if(queue.size>=10)throw Problem(R.string.too_many)
                     queue.add(Request(items,tool))
-                } else select(items,tool,instant=tool==Tool.Pdf)
+                } else select(items,tool)
             }
-            catch(_:Exception){ message=app.getString(R.string.unreadable) }
+            catch(_:Exception){ message=localized().getString(R.string.unreadable) }
         } else when(intent.action){
             "com.example.file_converter.pdf" -> quick=Tool.Pdf
         }
     }
 
-    fun select(uris:List<Uri>,requested:Tool?,add:Boolean=false,instant:Boolean=false){
+    fun select(uris:List<Uri>,requested:Tool?,add:Boolean=false){
         if(uris.isEmpty()) return
         val old=if(add) sources else emptyList()
         runTask {
@@ -154,13 +172,13 @@ class Studio(val app:Application):AndroidViewModel(app){
             if(!add){
                 val tool=if(onlyZip) Tool.Zip else requested?:toolsFor(kind).first()
                 options=Options(tool,safeName(fresh.first().name.substringBeforeLast('.')),
-                    quality=if(rememberQuality) prefs.getInt("quality",85).coerceIn(1,100) else 85,
-                    edge=if(rememberQuality) prefs.getInt("edge",2200).coerceIn(320,4096) else 2200)
+                    quality=if(rememberQuality) prefs.getInt("quality",quality).coerceIn(1,100) else quality,
+                    edge=if(rememberQuality) prefs.getInt("edge",3200).coerceIn(320,4096) else 3200)
             }
             sources=fresh
             settings=false
             results=emptyList()
-            if(instant && kind==Kind.Image) export()
+            section=-1
         }
     }
     fun runTask(action:suspend ()->Unit){
@@ -169,18 +187,18 @@ class Studio(val app:Application):AndroidViewModel(app){
         status.value=Progress(R.string.processing)
         job=viewModelScope.launch {
             try { action() }
-            catch(c:CancellationException){ message=app.getString(R.string.cancelled);throw c }
-            catch(e:Problem){ message=listOf(app.getString(e.id),e.detail).filter(String::isNotBlank).joinToString("\n") }
-            catch(_:OutOfMemoryError){ message=app.getString(R.string.memory) }
-            catch(_:IllegalArgumentException){ message=app.getString(R.string.invalid) }
-            catch(_:SecurityException){ message=app.getString(R.string.missing) }
-            catch(_:java.io.FileNotFoundException){ message=app.getString(R.string.missing) }
-            catch(_:com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException){ message=app.getString(R.string.locked) }
-            catch(_:Exception){ message=app.getString(R.string.error) }
+            catch(c:CancellationException){ message=localized().getString(R.string.cancelled);throw c }
+            catch(e:Problem){ message=listOf(localized().getString(e.id),e.detail).filter(String::isNotBlank).joinToString("\n") }
+            catch(_:OutOfMemoryError){ message=localized().getString(R.string.memory) }
+            catch(_:IllegalArgumentException){ message=localized().getString(R.string.invalid) }
+            catch(_:SecurityException){ message=localized().getString(R.string.missing) }
+            catch(_:java.io.FileNotFoundException){ message=localized().getString(R.string.missing) }
+            catch(_:com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException){ message=localized().getString(R.string.locked) }
+            catch(_:Exception){ message=localized().getString(R.string.error) }
             finally { status.value=null }
         }
     }
-    fun convert()=runTask { export() }
+    fun convert(share:Boolean=false)=runTask { export();send=share }
 
     private suspend fun export(){
         val inputs=sources
@@ -242,13 +260,14 @@ class Studio(val app:Application):AndroidViewModel(app){
                 }
                 val saved=files.save(listOf(tmp),file.mime,tree){_,_->}
                 record(saved.map { it.copy(pages=file.pages) }+history)
-                message=app.getString(R.string.done)+" · "+saved.single().name
+                message=localized().getString(R.string.done)+" · "+saved.single().name
             } finally { withContext(NonCancellable+Dispatchers.IO){dir.deleteRecursively()} }
         }
     }
     fun back(){
         when {
             status.value!=null -> cancel()
+            settings && section>=0 -> section=-1
             settings -> settings=false
             results.isNotEmpty() -> results=emptyList()
             sources.isNotEmpty() -> sources=emptyList()

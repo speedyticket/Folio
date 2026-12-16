@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/file_converter_background"/>
-    <foreground android:drawable="@mipmap/file_converter_foreground"/>
+    <foreground android:drawable="@drawable/mono_page"/>
     <monochrome android:drawable="@drawable/mono_page"/>
 </adaptive-icon>

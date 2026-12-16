@@ -33,6 +33,9 @@ class ShareTest {
                 runBlocking { withTimeout(10000){ while(vm.progress.value!=null) delay(50) } }
                 assertEquals(uris,vm.sources.map { it.uri })
                 assertEquals(Tool.Pdf,vm.options.tool)
+                assertTrue(vm.results.isEmpty())
+                scenario.onActivity {vm.convert()}
+                runBlocking { withTimeout(10000){ while(vm.progress.value!=null) delay(50) } }
                 val result=vm.results.single()
                 assertEquals(2,result.pages)
                 assertTrue(result.bytes>0)
@@ -51,7 +54,7 @@ class ShareTest {
                 InstrumentationRegistry.getInstrumentation().runOnMainSync {vm.next()}
                 runBlocking { withTimeout(10000){ while(vm.sources.size!=1 || vm.progress.value!=null) delay(50) } }
                 assertEquals(uris[1],vm.sources.single().uri)
-                app.contentResolver.delete(vm.results.single().uri,null,null)
+                assertTrue(vm.results.isEmpty())
                 // ActivityScenario matches teardown events against its initial launch intent.
                 InstrumentationRegistry.getInstrumentation().runOnMainSync { active.intent=first }
             }

@@ -17,7 +17,15 @@ class MainActivity:ComponentActivity(){
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if(savedInstanceState==null) vm.receive(intent)
-        setContent { StudioTheme(vm.look){ Workspace(vm,this) } }
+        setContent {
+            val ctx=androidx.compose.runtime.remember(vm.locale){if(vm.locale.isEmpty())this else createConfigurationContext(
+                android.content.res.Configuration(resources.configuration).apply {setLocale(java.util.Locale.forLanguageTag(vm.locale))})}
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.activity.compose.LocalActivityResultRegistryOwner provides this,
+                androidx.compose.ui.platform.LocalConfiguration provides ctx.resources.configuration,
+                androidx.compose.ui.platform.LocalResources provides ctx.resources
+            ){ StudioTheme(vm.look){ Workspace(vm,this) } }
+        }
     }
     override fun onNewIntent(intent:Intent){
         super.onNewIntent(intent)
@@ -53,7 +61,7 @@ class MainActivity:ComponentActivity(){
                     if(uris.size==1) putExtra(Intent.EXTRA_STREAM,uris.first())
                     else putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)
                 }
-                clipData=ClipData.newRawUri("File Converter",uris.first()).also { clip ->
+                clipData=ClipData.newRawUri(getString(R.string.app_name),uris.first()).also { clip ->
                     uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
                 }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

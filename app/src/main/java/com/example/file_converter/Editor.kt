@@ -103,8 +103,31 @@ private fun List<Source>.available():List<Tool>{
                     Row(Modifier.width(86.dp).height(72.dp).semantics {contentDescription=drag}
                         .pointerInput(s.order){
                             var delta=0f
-                            detectDragGesturesAfterLongPress(onDragStart={delta=0f}){ change,offset ->
+                            var scrolling:Job?=null
+                            var direction=0
+                            fun stop(){scrolling?.cancel();direction=0}
+                            try {detectDragGesturesAfterLongPress(onDragStart={delta=0f},onDragEnd={stop()},onDragCancel={stop()}){ change,offset ->
                                 change.consume()
+                                val info=state.layoutInfo
+                                val y=(info.visibleItemsInfo.firstOrNull {it.key==s.order}?.offset?:0)+change.position.y
+                                val edge=when {
+                                    y<spacing*.5f -> -1
+                                    y>info.viewportEndOffset-spacing*.5f -> 1
+                                    else -> 0
+                                }
+                                if(edge!=direction){
+                                    stop()
+                                    direction=edge
+                                    if(edge!=0) scrolling=scope.launch {
+                                        while(isActive){
+                                            delay(220)
+                                            val pos=vm.sources.indexOfFirst {it.order==s.order}
+                                            if(pos+edge !in vm.sources.indices)break
+                                            move(pos,pos+edge)
+                                            state.scrollToItem((state.firstVisibleItemIndex+edge).coerceAtLeast(0))
+                                        }
+                                    }
+                                }
                                 delta+=offset.y
                                 if(kotlin.math.abs(delta)>spacing*.65f){
                                     val index=vm.sources.indexOfFirst {it.order==s.order}
@@ -113,6 +136,7 @@ private fun List<Source>.available():List<Tool>{
                                     delta-=dir*spacing
                                 }
                             }
+                            } finally {stop()}
                         },verticalAlignment=Alignment.CenterVertically){
                         Text((i+1).toString(),Modifier.width(30.dp),fontSize=13.sp)
                         if(photo || pdf) Thumbnail(s) else MarkIcon(Mark.File)
@@ -145,7 +169,10 @@ private fun List<Source>.available():List<Tool>{
                 HorizontalDivider()
             }
         }
-        Box(Modifier.padding(18.dp,10.dp)){
+        if(o.tool==Tool.Pdf) TextButton({vm.convert(true)},Modifier.fillMaxWidth(),enabled=o.name.isNotBlank()){
+            Text(tr(R.string.share_now))
+        }
+        Box(Modifier.padding(18.dp,6.dp)){
             Primary(tr(if(o.tool==Tool.Pdf)R.string.pdf else R.string.convert),Mark.Arrow,o.name.isNotBlank()){vm.convert()}
         }
     }

@@ -20,6 +20,7 @@ class ScreenTest {
         rule.onNodeWithText("History").performClick()
         rule.onNodeWithText("Completed files will appear here").assertIsDisplayed()
         rule.onNodeWithContentDescription("Settings").performClick()
+        rule.onNodeWithText("Appearance").performClick()
         rule.onNodeWithText("AMOLED").performClick()
         rule.onNodeWithText("Sage").performClick()
         rule.activityRule.scenario.recreate()

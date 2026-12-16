@@ -1,5 +1,5 @@
 ---
-name: File Converter
+name: Folio
 description: Локальная конвертация файлов на Android
 colors:
   graphite: "#38393B"

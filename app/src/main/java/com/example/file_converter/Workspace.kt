@@ -37,6 +37,9 @@ import java.util.Date
 @Composable fun Workspace(vm:Studio,activity:MainActivity){
     val progress by vm.progress.collectAsStateWithLifecycle()
     val tabs=listOf(tr(R.string.home),tr(R.string.tools),tr(R.string.history))
+    LaunchedEffect(vm.send,progress){
+        if(vm.send && progress==null){vm.send=false;activity.deliver(vm.results,true)}
+    }
     val main=!vm.settings && vm.sources.isEmpty()
     LaunchedEffect(progress){
         if(progress!=null)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -66,10 +69,10 @@ import java.util.Date
                     .heightIn(min=72.dp),verticalAlignment=Alignment.CenterVertically){
                     if(!main) IconButton(vm::back){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr(R.string.back))}
                     val title=when {
-                        vm.settings -> tr(R.string.settings)
+                        vm.settings -> if(vm.section<0)tr(R.string.settings) else tr(settingNames[vm.section])
                         vm.results.isNotEmpty() -> tr(R.string.done)
                         !main -> tr(R.string.convert)
-                        vm.tab==0 -> "File Converter"
+                        vm.tab==0 -> tr(R.string.app_name)
                         else -> tabs[vm.tab]
                     }
                     Text(title,Modifier.weight(1f).semantics {heading()},fontSize=if(main)30.sp else 23.sp,
@@ -206,9 +209,9 @@ import java.util.Date
 @Composable fun FileInfo(file:ResultFile,modifier:Modifier,single:Boolean=false){
     val c=MaterialTheme.colorScheme
     val details=listOfNotNull(file.name.substringAfterLast('.',file.mime.substringAfter('/')).uppercase(java.util.Locale.ROOT),
-        Formatter.formatFileSize(LocalContext.current,file.bytes),
+        if(file.bytes>0)Formatter.formatFileSize(androidx.compose.ui.platform.LocalContext.current.createConfigurationContext(androidx.compose.ui.platform.LocalConfiguration.current),file.bytes) else null,
         if(file.pages>0) tr(if(file.pages==1)R.string.one_page else R.string.count_pages,file.pages) else null,
-        if(file.created>0) DateFormat.getDateInstance(DateFormat.SHORT).format(Date(file.created)) else null)
+        if(file.created>0) DateFormat.getDateInstance(DateFormat.SHORT,androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).format(Date(file.created)) else null)
     Row(modifier,verticalAlignment=Alignment.CenterVertically){
         if(!single){
             MarkIcon(when {
@@ -219,7 +222,7 @@ import java.util.Date
             Spacer(Modifier.width(10.dp))
         }
         Column(Modifier.weight(1f),horizontalAlignment=if(single)Alignment.CenterHorizontally else Alignment.Start){
-            Text(file.name,maxLines=if(single)4 else 1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Medium,
+            Text(file.name,maxLines=if(single)4 else 2,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Medium,
                 fontSize=if(single)22.sp else 15.sp)
             Text(details.joinToString("  ·  "),fontSize=12.sp,lineHeight=17.sp,color=c.onSurfaceVariant)
         }
@@ -245,7 +248,7 @@ import java.util.Date
     val files=vm.results
     LazyColumn(contentPadding=PaddingValues(20.dp)){
         if(files.size>1) item {
-            Text(tr(R.string.batch,files.size)+"  ·  "+Formatter.formatFileSize(a,files.sumOf { it.bytes }),Modifier.padding(bottom=16.dp))
+            Text(tr(R.string.batch,files.size)+"  ·  "+Formatter.formatFileSize(vm.localized(),files.sumOf { it.bytes }),Modifier.padding(bottom=16.dp))
             Primary(tr(R.string.share_all),Mark.Arrow){a.deliver(files,true)}
         }
         if(files.size==1)item {FileRow(files.first(),vm,a,false)}
@@ -259,7 +262,8 @@ import java.util.Date
 
 @Composable fun Home(vm:Studio,a:MainActivity){
     val colors=MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().background(colors.primary,RoundedCornerShape(14.dp))
+    val hero=if(vm.look.accent=="CE123C")colors.onSurface else colors.primary
+    Row(Modifier.fillMaxWidth().background(hero,RoundedCornerShape(14.dp))
         .clickable(role=Role.Button){a.pick()}.padding(20.dp,24.dp),
         verticalAlignment=Alignment.CenterVertically){
         Column(Modifier.weight(1f)){
@@ -269,14 +273,15 @@ import java.util.Date
         Paper(colors.onPrimary,Mark.Plus,66.dp)
     }
     Row(Modifier.padding(vertical=16.dp).height(IntrinsicSize.Min)){
-        listOf(R.string.photo,R.string.images).forEachIndexed { i,id ->
+        vm.slots.forEachIndexed { i,index ->
+            val entry=operations[index]
             if(i==1)VerticalDivider(Modifier.padding(vertical=8.dp))
             Column(Modifier.weight(1f).clickable(role=Role.Button){
-                a.pick(if(i==0)Tool.Pdf else Tool.JPEG,mime="image/*")
+                entry.open(a)
             }.padding(start=if(i==1)18.dp else 2.dp,top=10.dp,bottom=10.dp)){
-                MarkIcon(if(i==0)Mark.Sheets else Mark.Photo,26.dp,colors.primary)
-                Text(tr(if(i==1)R.string.quick_image else id),Modifier.padding(top=10.dp),fontWeight=FontWeight.Medium,fontSize=16.sp)
-                Text(if(i==0)"JPG, PNG → PDF" else "JPG, PNG, WebP",fontSize=12.sp,color=colors.onSurfaceVariant)
+                MarkIcon(entry.mark,26.dp,colors.primary)
+                Text(tr(entry.title),Modifier.padding(top=10.dp),fontWeight=FontWeight.Medium,fontSize=16.sp)
+                Text(entry.note,fontSize=12.sp,color=colors.onSurfaceVariant)
             }
         }
     }
@@ -287,10 +292,10 @@ import java.util.Date
     HorizontalDivider()
 }
 @Composable fun Group(name:String,mark:Mark){
-    Row(Modifier.padding(top=15.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically){
+    Row(Modifier.padding(top=22.dp,bottom=7.dp),verticalAlignment=Alignment.CenterVertically){
         MarkIcon(mark,20.dp,MaterialTheme.colorScheme.primary)
         Text(name,Modifier.padding(start=10.dp).semantics {heading()},color=MaterialTheme.colorScheme.primary,
-            fontWeight=FontWeight.Bold,fontSize=14.sp)
+            fontWeight=FontWeight.Bold,fontSize=18.sp)
     }
 }
 @Composable fun Tools(a:MainActivity){

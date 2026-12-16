@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.unit.*
 
-enum class Mark { Home, Tools, History, Photo, Sheets, Plus, File, Arrow, Sliders, Check, Media }
+enum class Mark { Home, Tools, History, Language, Link, Photo, Sheets, Plus, File, Arrow, Sliders, Check, Media }
 
 @Composable fun MarkIcon(mark:Mark, size:Dp=23.dp, ink:Color=LocalContentColor.current){
     Canvas(Modifier.size(size)){
@@ -24,6 +24,12 @@ enum class Mark { Home, Tools, History, Photo, Sheets, Plus, File, Arrow, Slider
             }
             fun rect(x:Float,y:Float,w:Float,h:Float)=drawRoundRect(ink,Offset(x,y),Size(w,h),CornerRadius(2f),pen)
             when(mark){
+                Mark.Language -> {
+                    drawCircle(ink,9f,Offset(12f,12f),style=pen)
+                    drawOval(ink,Offset(8f,3f),Size(8f,18f),style=pen)
+                    line(3,12,21,12)
+                }
+                Mark.Link -> {line(10,4,4,4,4,20,20,20,20,14);line(10,14,21,3);line(13,3,21,3,21,11)}
                 Mark.Home -> line(3,10,12,3,21,10,21,21,15,21,15,14,9,14,9,21,3,21,3,10)
                 Mark.Tools -> for(x in listOf(3f,14f))for(y in listOf(3f,14f)) rect(x,y,7f,7f)
                 Mark.History -> {
